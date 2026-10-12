@@ -149,7 +149,7 @@ func TestApprovalBindsOperation(t *testing.T) {
 	for name, change := range changes {
 		t.Run(name, func(t *testing.T) {
 			h := newApprovalHarness(t)
-			draft := fileDraft("caption", []byte("%PDF-1.4 frozen"))
+			draft := fileDraft("", []byte("%PDF-1.4 frozen"))
 			view := h.prepare(t, draft)
 			proof := signView(t, h.key, view)
 			changed := draft.Input
@@ -165,7 +165,7 @@ func TestApprovalBindsOperation(t *testing.T) {
 
 	t.Run("frozen bytes are copied", func(t *testing.T) {
 		h := newApprovalHarness(t)
-		draft := fileDraft("caption", []byte("%PDF-1.4 frozen"))
+		draft := fileDraft("", []byte("%PDF-1.4 frozen"))
 		view := h.prepare(t, draft)
 		draft.Media[0] = 'X'
 		draft.Payload.Attachment.SHA256 = strings.Repeat("0", 64)
@@ -198,11 +198,12 @@ func TestApprovalBindsOperation(t *testing.T) {
 		"peer type":       func(d *FrozenDraft) { d.Peer.Type = "channel" },
 		"empty account":   func(d *FrozenDraft) { d.Payload.AccountID = "" },
 		"zero random id":  func(d *FrozenDraft) { d.RandomID = 0 },
+		"file caption":    func(d *FrozenDraft) { d.Input.Message, d.Payload.Message = "caption", "caption" },
 	}
 	for name, corrupt := range inconsistent {
 		t.Run("rejects "+name, func(t *testing.T) {
 			h := newApprovalHarness(t)
-			draft := fileDraft("caption", []byte("%PDF-1.4 frozen"))
+			draft := fileDraft("", []byte("%PDF-1.4 frozen"))
 			corrupt(&draft)
 			if _, err := h.manager.Prepare(draft); !errors.Is(err, ErrInvalidRequest) {
 				t.Fatalf("got %v, want ErrInvalidRequest", err)
@@ -404,7 +405,8 @@ func TestProtocolVector(t *testing.T) {
 	}
 	h.manager = NewApprovalManager(h.clock, bytes.NewReader(sequential), h.lookup)
 	media := []byte("fixture attachment\n")
-	draft := fileDraft("Ciao Davide — test & <ok> ✓", media)
+	draft := fileDraft("", media)
+	draft.Payload.PeerName = "Davide <Test> & Co — ✓" // characters JSON escapes, in the signed bytes
 	view := h.prepare(t, draft)
 	proof := signView(t, h.key, view)
 
@@ -437,7 +439,7 @@ func TestProtocolVector(t *testing.T) {
 	}
 
 	payload, _ := base64.StdEncoding.DecodeString(view.PayloadB64)
-	if !bytes.HasPrefix(payload, []byte(`{"version":1,"draft_id":"`)) || !bytes.Contains(payload, []byte(`","account_id":"1000001","peer_id":"user:1000002","peer_kind":"user","peer_name":"Test Contact","peer_username":"testcontact","message":`)) {
+	if !bytes.HasPrefix(payload, []byte(`{"version":1,"draft_id":"`)) || !bytes.Contains(payload, []byte(`","account_id":"1000001","peer_id":"user:1000002","peer_kind":"user","peer_name":"Davide \u003cTest\u003e \u0026 Co — ✓","peer_username":"testcontact","message":"","kind":"file"`)) {
 		t.Fatalf("payload field order changed: %s", payload)
 	}
 	challenge, _ := base64.StdEncoding.DecodeString(view.ChallengeB64)

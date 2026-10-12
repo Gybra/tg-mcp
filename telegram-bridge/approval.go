@@ -327,7 +327,7 @@ func validateDraft(d FrozenDraft) error {
 		}
 	case "file", "voice":
 		a := p.Attachment
-		if a == nil || in.MediaID == "" || a.ID != in.MediaID || a.Size != int64(len(d.Media)) ||
+		if a == nil || in.MediaID == "" || in.Message != "" || a.ID != in.MediaID || a.Size != int64(len(d.Media)) ||
 			a.SHA256 != sha256Hex(d.Media) {
 			return ErrInvalidRequest
 		}

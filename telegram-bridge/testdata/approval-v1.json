@@ -6,13 +6,13 @@
   "input": {
     "kind": "file",
     "recipient": "user:1000002",
-    "message": "Ciao Davide — test \u0026 \u003cok\u003e ✓",
+    "message": "",
     "media_id": "report.pdf"
   },
   "media_b64": "Zml4dHVyZSBhdHRhY2htZW50Cg==",
   "draft_id": "000102030405060708090a0b0c0d0e0f",
-  "payload_b64": "eyJ2ZXJzaW9uIjoxLCJkcmFmdF9pZCI6IjAwMDEwMjAzMDQwNTA2MDcwODA5MGEwYjBjMGQwZTBmIiwiYWNjb3VudF9pZCI6IjEwMDAwMDEiLCJwZWVyX2lkIjoidXNlcjoxMDAwMDAyIiwicGVlcl9raW5kIjoidXNlciIsInBlZXJfbmFtZSI6IlRlc3QgQ29udGFjdCIsInBlZXJfdXNlcm5hbWUiOiJ0ZXN0Y29udGFjdCIsIm1lc3NhZ2UiOiJDaWFvIERhdmlkZSDigJQgdGVzdCBcdTAwMjYgXHUwMDNjb2tcdTAwM2Ug4pyTIiwia2luZCI6ImZpbGUiLCJhdHRhY2htZW50Ijp7ImlkIjoicmVwb3J0LnBkZiIsIm5hbWUiOiJyZXBvcnQucGRmIiwibWltZSI6ImFwcGxpY2F0aW9uL3BkZiIsInNpemUiOjE5LCJzaGEyNTYiOiJmYTdiNTdkZGVlYTA5ZTM0NzIwOWNjYTRjNTFlYmI3N2I5ZWNhOTcxMTdlMWQ0ZmVhMzEyNjgwMmRlZTdjYzMwIn0sImV4cGlyZXNfYXQiOjE4MDAwMDAxMjB9",
-  "challenge_b64": "dGVsZWdyYW0tbWNwL2FwcHJvdmFsL3YxABAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4v8jsIgBKASdysfP02lx2ukchsnQworrfe7gzVcQRM9wYh/jHfoVSiYWJr+FQEb9InG3vtS2q+RapYh370f5chuQ==",
+  "payload_b64": "eyJ2ZXJzaW9uIjoxLCJkcmFmdF9pZCI6IjAwMDEwMjAzMDQwNTA2MDcwODA5MGEwYjBjMGQwZTBmIiwiYWNjb3VudF9pZCI6IjEwMDAwMDEiLCJwZWVyX2lkIjoidXNlcjoxMDAwMDAyIiwicGVlcl9raW5kIjoidXNlciIsInBlZXJfbmFtZSI6IkRhdmlkZSBcdTAwM2NUZXN0XHUwMDNlIFx1MDAyNiBDbyDigJQg4pyTIiwicGVlcl91c2VybmFtZSI6InRlc3Rjb250YWN0IiwibWVzc2FnZSI6IiIsImtpbmQiOiJmaWxlIiwiYXR0YWNobWVudCI6eyJpZCI6InJlcG9ydC5wZGYiLCJuYW1lIjoicmVwb3J0LnBkZiIsIm1pbWUiOiJhcHBsaWNhdGlvbi9wZGYiLCJzaXplIjoxOSwic2hhMjU2IjoiZmE3YjU3ZGRlZWEwOWUzNDcyMDljY2E0YzUxZWJiNzdiOWVjYTk3MTE3ZTFkNGZlYTMxMjY4MDJkZWU3Y2MzMCJ9LCJleHBpcmVzX2F0IjoxODAwMDAwMTIwfQ==",
+  "challenge_b64": "dGVsZWdyYW0tbWNwL2FwcHJvdmFsL3YxABAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4voIn9To1xMtvc7/PaRrNkrHWjRgLnAter95hm8fP231wh/jHfoVSiYWJr+FQEb9InG3vtS2q+RapYh370f5chuQ==",
   "expires_at": 1800000120,
-  "signature_b64": "Kj0oLAk/sxGulsfpH3g03D/Ly9Ug+d6rBvZkHnv5/17nWx/8bl2FGoD0sVCfGdrzEyyUR7/QxN09jEz++KujAQ=="
+  "signature_b64": "zNaXJ1/QwziKDW9Y3cE7t/bsBzpKotoxLXzXaDOtxd7GAudC+JtCSNvbO15j4yqBxjQF4dh8b+SFb109JKeQAg=="
 }
