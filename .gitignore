@@ -1,0 +1,17 @@
+# Telegram session, cache, media, credentials and logs: never commit.
+*.db
+*.db-*
+*.log
+session.json
+config.json
+api-token
+approver.json
+outbox/
+downloads/
+.env
+.env.*
+
+# Build output
+/telegram-bridge/telegram-mcp
+/telegram-bridge/telegram-mcp.exe
+/dist/

@@ -1,0 +1,18 @@
+{
+  "description": "telegram-mcp approval v1 vector. RFC 8032 test-1 key; fictional account and recipient. Never a live key.",
+  "now": 1800000000,
+  "public_key_b64": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+  "approver_id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+  "input": {
+    "kind": "file",
+    "recipient": "user:1000002",
+    "message": "Ciao Davide — test \u0026 \u003cok\u003e ✓",
+    "media_id": "report.pdf"
+  },
+  "media_b64": "Zml4dHVyZSBhdHRhY2htZW50Cg==",
+  "draft_id": "000102030405060708090a0b0c0d0e0f",
+  "payload_b64": "eyJ2ZXJzaW9uIjoxLCJkcmFmdF9pZCI6IjAwMDEwMjAzMDQwNTA2MDcwODA5MGEwYjBjMGQwZTBmIiwiYWNjb3VudF9pZCI6IjEwMDAwMDEiLCJwZWVyX2lkIjoidXNlcjoxMDAwMDAyIiwicGVlcl9raW5kIjoidXNlciIsInBlZXJfbmFtZSI6IlRlc3QgQ29udGFjdCIsInBlZXJfdXNlcm5hbWUiOiJ0ZXN0Y29udGFjdCIsIm1lc3NhZ2UiOiJDaWFvIERhdmlkZSDigJQgdGVzdCBcdTAwMjYgXHUwMDNjb2tcdTAwM2Ug4pyTIiwia2luZCI6ImZpbGUiLCJhdHRhY2htZW50Ijp7ImlkIjoicmVwb3J0LnBkZiIsIm5hbWUiOiJyZXBvcnQucGRmIiwibWltZSI6ImFwcGxpY2F0aW9uL3BkZiIsInNpemUiOjE5LCJzaGEyNTYiOiJmYTdiNTdkZGVlYTA5ZTM0NzIwOWNjYTRjNTFlYmI3N2I5ZWNhOTcxMTdlMWQ0ZmVhMzEyNjgwMmRlZTdjYzMwIn0sImV4cGlyZXNfYXQiOjE4MDAwMDAxMjB9",
+  "challenge_b64": "dGVsZWdyYW0tbWNwL2FwcHJvdmFsL3YxABAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4v8jsIgBKASdysfP02lx2ukchsnQworrfe7gzVcQRM9wYh/jHfoVSiYWJr+FQEb9InG3vtS2q+RapYh370f5chuQ==",
+  "expires_at": 1800000120,
+  "signature_b64": "Kj0oLAk/sxGulsfpH3g03D/Ly9Ug+d6rBvZkHnv5/17nWx/8bl2FGoD0sVCfGdrzEyyUR7/QxN09jEz++KujAQ=="
+}
