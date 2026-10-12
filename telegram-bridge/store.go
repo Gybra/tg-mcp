@@ -318,9 +318,13 @@ func (s *Store) UpsertChat(ctx context.Context, c ChatState) error {
 	return err
 }
 
-// TouchChat moves a known chat's last message time forward, never back.
+// TouchChat records a message in a chat: it adds a chat not seen yet and moves
+// the last message time forward, never back.
 func (s *Store) TouchChat(ctx context.Context, chatID string, date time.Time) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE chats SET last_message_time = MAX(last_message_time, ?) WHERE chat_id = ?`, date.Unix(), chatID)
+	_, err := s.db.ExecContext(ctx,
+		`INSERT INTO chats (chat_id, last_message_time) VALUES (?, ?)
+		 ON CONFLICT(chat_id) DO UPDATE SET last_message_time = MAX(chats.last_message_time, excluded.last_message_time)`,
+		chatID, date.Unix())
 	return err
 }
 

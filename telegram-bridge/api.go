@@ -33,8 +33,9 @@ var (
 
 // RuntimeStatus is the Telegram connection state, without account identifiers.
 type RuntimeStatus struct {
-	State     string `json:"state"`
-	Connected bool   `json:"connected"`
+	State        string `json:"state"`
+	Connected    bool   `json:"connected"`
+	SyncComplete bool   `json:"sync_complete"` // the chat list has been read in full
 }
 
 type APIStatus struct {

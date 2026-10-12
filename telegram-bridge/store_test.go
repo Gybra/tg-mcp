@@ -354,8 +354,13 @@ func TestChatsListing(t *testing.T) {
 		t.Fatalf("TouchChat did not move the chat up: %s", ids(got))
 	}
 	store.TouchChat(ctx, "user:1000003", at(0))
-	if chat, _ := store.Chat(ctx, "user:1000003", false); !chat.LastMessageTime.Equal(at(20)) {
-		t.Fatal("an older message moved the last message time back")
+	if chat, _ := store.Chat(ctx, "user:1000003", false); !chat.LastMessageTime.Equal(at(20)) || !chat.Archived {
+		t.Fatal("an older message moved the last message time back, or the chat state was reset")
+	}
+	// A message in a chat the dialog list has not shown yet adds the chat.
+	store.TouchChat(ctx, "chat:3000009", at(30))
+	if chat, err := store.Chat(ctx, "chat:3000009", false); err != nil || !chat.LastMessageTime.Equal(at(30)) {
+		t.Fatalf("new chat not added: %+v %v", chat, err)
 	}
 }
 
