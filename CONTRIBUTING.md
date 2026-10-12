@@ -25,7 +25,7 @@ Automated tests never connect to Telegram: they use gotd's `tgmock`, fake login 
 Ground rules:
 
 - Every outgoing message must go through the approval check. Do not add bypasses, `approved` flags, automatic retries or an API route that pairs an approver.
-- Reads must not change the account: no joins, contact imports, read receipts, typing or online status.
+- Reads must not change the account beyond what Telegram's API terms require (marking a chat read when its latest messages are read, recording a shown sponsored message): no joins, contact imports, typing or online status.
 - Never log message contents, phone numbers, IDs, codes, tokens or keys.
 - Keep the bridge pure Go and free of OS-specific UI code.
 - When a dependency changes, update [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -100,10 +100,22 @@ type (
 		Source   string       `json:"source"`
 	}
 	MessagesResult struct {
-		Messages   []MessageRecord `json:"messages"`
-		NextCursor string          `json:"next_cursor,omitempty"`
-		Source     string          `json:"source"`
-		Note       string          `json:"note,omitempty"`
+		Messages   []MessageRecord  `json:"messages"`
+		NextCursor string           `json:"next_cursor,omitempty"`
+		Source     string           `json:"source"`
+		Note       string           `json:"note,omitempty"`
+		MarkedRead bool             `json:"marked_read,omitempty" jsonschema:"the chat was marked read up to these messages, as opening it in a Telegram app does"`
+		Sponsored  *SponsoredRecord `json:"sponsored,omitempty" jsonschema:"the sponsored message Telegram shows in this channel; show it with the channel's posts, labeled as sponsored"`
+	}
+	// SponsoredRecord is a sponsored message of a channel. Telegram's API terms require clients that show channel posts to show it too.
+	SponsoredRecord struct {
+		Title          string `json:"title"`
+		Text           string `json:"text"`
+		URL            string `json:"url,omitempty"`
+		ButtonText     string `json:"button_text,omitempty"`
+		SponsorInfo    string `json:"sponsor_info,omitempty"`
+		AdditionalInfo string `json:"additional_info,omitempty"`
+		Recommended    bool   `json:"recommended,omitempty"`
 	}
 	ChatsResult struct {
 		Chats        []ChatRecord `json:"chats"`
@@ -424,10 +436,11 @@ func (r *Runtime) listMessages(ctx context.Context, f MessageFilter) (MessagesRe
 		return MessagesResult{}, userError(ErrInvalidRequest, "sender_id needs chat_id: Telegram filters by sender only within one chat.")
 	}
 
+	history := chat != nil && f.Query == "" && sender == nil && since.IsZero() && until.IsZero()
 	var res tg.MessagesMessagesClass
 	err = r.telegramCall(ctx, func() (err error) {
 		switch {
-		case chat != nil && f.Query == "" && sender == nil && since.IsZero() && until.IsZero():
+		case history:
 			res, err = r.api.MessagesGetHistory(ctx, &tg.MessagesGetHistoryRequest{Peer: inputPeer(chat.Ref), OffsetID: cursor.OffsetID, Limit: limit})
 		case chat != nil:
 			req := &tg.MessagesSearchRequest{Peer: inputPeer(chat.Ref), Q: f.Query, Filter: &tg.InputMessagesFilterEmpty{},
@@ -462,12 +475,59 @@ func (r *Runtime) listMessages(ctx context.Context, f MessageFilter) (MessagesRe
 		}
 		result.NextCursor = encodeCursor(next)
 	}
+	// Reading a chat's latest messages is opening it: mark it read and, for a channel, show its sponsored message.
+	if history && cursor.OffsetID == 0 && len(messages) > 0 {
+		latest := 0
+		for _, m := range messages {
+			latest = max(latest, atoiOrZero(m.MessageID))
+		}
+		result.MarkedRead = r.markRead(ctx, *chat, latest)
+		if chat.Kind == "channel" {
+			result.Sponsored = r.sponsored(ctx, *chat)
+		}
+	}
 	if withContext {
 		if result.Messages, err = r.withContext(ctx, messages, before, after); err != nil {
 			return MessagesResult{}, err
 		}
 	}
 	return result, nil
+}
+
+// markRead marks a chat read up to maxID, as a Telegram app does when the chat is opened:
+// Telegram's API terms forbid clients that hide reads. A failure never fails the read itself.
+func (r *Runtime) markRead(ctx context.Context, chat StoredPeer, maxID int) bool {
+	var err error
+	if chat.Ref.Type == "channel" {
+		_, err = r.api.ChannelsReadHistory(ctx, &tg.ChannelsReadHistoryRequest{
+			Channel: &tg.InputChannel{ChannelID: chat.Ref.ID, AccessHash: chat.Ref.AccessHash}, MaxID: maxID})
+	} else {
+		_, err = r.api.MessagesReadHistory(ctx, &tg.MessagesReadHistoryRequest{Peer: inputPeer(chat.Ref), MaxID: maxID})
+	}
+	if err != nil {
+		r.logger.Warn("could not mark a chat as read", "error", redact(err.Error()))
+		return false
+	}
+	return true
+}
+
+// sponsored returns the channel's sponsored message, if Telegram has one, and records that it was shown.
+func (r *Runtime) sponsored(ctx context.Context, chat StoredPeer) *SponsoredRecord {
+	res, err := r.api.MessagesGetSponsoredMessages(ctx, &tg.MessagesGetSponsoredMessagesRequest{Peer: inputPeer(chat.Ref)})
+	if err != nil {
+		r.logger.Warn("could not get the channel's sponsored message", "error", redact(err.Error()))
+		return nil
+	}
+	list, ok := res.(*tg.MessagesSponsoredMessages)
+	if !ok || len(list.Messages) == 0 {
+		return nil
+	}
+	m := list.Messages[0]
+	if _, err := r.api.MessagesViewSponsoredMessage(ctx, m.RandomID); err != nil {
+		r.logger.Warn("could not record the sponsored message as viewed", "error", redact(err.Error()))
+	}
+	return &SponsoredRecord{Title: m.Title, Text: m.Message, URL: m.URL, ButtonText: m.ButtonText,
+		SponsorInfo: m.SponsorInfo, AdditionalInfo: m.AdditionalInfo, Recommended: m.Recommended}
 }
 
 func (r *Runtime) cachedMessages(ctx context.Context, f MessageFilter, since, until time.Time, cursor listCursor, limit int, note string) (MessagesResult, error) {

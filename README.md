@@ -1,10 +1,21 @@
 # tg-mcp
 
+*Unofficial Telegram bridge for AI agents.*
+
 Read and search your Telegram conversations from an AI coding agent, and send messages only after you approve each one.
 
 tg-mcp is a small program, the *bridge*, that logs in to your personal Telegram account as a new device, like Telegram Desktop. It reads your chats on demand and serves them to AI agents through the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). It is built for [Pi](https://pi.dev) together with the [pi-tg](https://github.com/Gybra/pi-tg) extension, which lets you review every outgoing message inside Pi. No bot is needed and nothing is added to your groups.
 
 > **Unofficial.** This project is not affiliated with, endorsed by or supported by Telegram. It uses [gotd/td](https://github.com/gotd/td), an independent implementation of Telegram's MTProto protocol, with API credentials that you create yourself. Using the Telegram API is subject to [Telegram's API Terms of Service](https://core.telegram.org/api/terms); read them before you use this program, including the section on using data with AI technologies.
+
+## Before you use it: Telegram's API terms
+
+tg-mcp is an unofficial client. Every user creates their own API credentials on my.telegram.org and, by doing so, accepts [Telegram's API Terms of Service](https://core.telegram.org/api/terms). Read them, in particular:
+
+- **§1.5:** data obtained from Telegram may not be used to train, fine-tune or otherwise develop, enhance or deploy artificial intelligence technologies. tg-mcp never trains or improves any model, but it does pass the messages you ask about to the AI model you use. Whether that is acceptable under §1.5 is your judgment, and your responsibility as the owner of the API credentials.
+- **§4:** Telegram may contact the owner of API credentials about a breach and withdraw their API access if it is not fixed.
+
+To follow the rest of the terms, tg-mcp marks a chat read when you read its latest messages, as opening it in a Telegram app does (§1.4), shows the sponsored message of a channel together with its posts (§3.3), and keeps "Telegram" out of its name (§2.3).
 
 ## Platform support
 
@@ -27,7 +38,9 @@ No agent can send on its own: the bridge refuses any message without a valid app
 
 Reads ask Telegram when the bridge is connected, so older history is available within Telegram's limits. A small local cache (the latest 500 messages per chat seen by the bridge) answers when Telegram is not reachable; every result says whether it came from `telegram` or from the `cache`. Self-destructing messages are never cached, and deleted messages are removed from the cache.
 
-What it does not do: it never joins chats, imports contacts, marks messages as read, shows you online or typing, reacts, forwards, schedules or pays for messages. It does not read secret chats, which exist only on the devices that started them. It cannot send into forum topics: sending to a group organized in topics is refused rather than risk the wrong topic.
+Like a Telegram app, reading the latest messages of a chat marks it read, and reading a channel also returns the sponsored message Telegram shows there, labeled as such. Older pages and searches mark nothing.
+
+What it does not do: it never joins chats, imports contacts, shows you online or typing, reacts, forwards, schedules or pays for messages. It does not read secret chats, which exist only on the devices that started them. It cannot send into forum topics: sending to a group organized in topics is refused rather than risk the wrong topic.
 
 ## Install
 

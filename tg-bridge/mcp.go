@@ -17,6 +17,8 @@ Identifiers: chats are chat_id and people are peer_id, typed strings such as use
 
 Every list says its source: "telegram" (asked Telegram now) or "cache" (stored on this computer, possibly incomplete). An empty cached result does not mean that no messages exist. Pages continue with next_cursor.
 
+Reading the latest messages of a chat marks it read, as opening it in a Telegram app does. When the messages of a channel come with a "sponsored" message, show it to the user together with the channel's posts, clearly labeled as sponsored.
+
 Sending needs the user's approval of the exact message in Pi; the pi-tg extension adds the approval. Never invent an approval value. If a send is declined, not approved or uncertain, tell the user instead of retrying. Forum groups with topics cannot be sent to.
 
 To send a file, copy it into %s and pass its file name as media_id. download_media saves received files, including voice messages, in %s.`

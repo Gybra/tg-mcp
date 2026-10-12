@@ -83,9 +83,13 @@ func TestListMessagesHistoryCursor(t *testing.T) {
 			t.Errorf("first page request: %+v", req)
 		}
 	}).ThenResult(&tg.MessagesMessagesSlice{Count: 3, Messages: []tg.MessageClass{tgMsg(adaPeer, 9, "nine"), sent(tgMsg(adaPeer, 8, "eight"))}, Users: []tg.UserClass{adaUser, me}})
+	expectMarkRead(t, mock, adaInput, 9)
 	first := read[MessagesResult](t, r, "list_messages", `{"chat_id":"user:1000002","limit":2}`)
 	if ids(first.Messages) != "9,8" || first.Source != "telegram" || first.NextCursor == "" || first.Messages[0].SenderName != "Ada Lovelace" || first.Messages[0].ChatName != "Ada Lovelace" {
 		t.Fatalf("first page: %+v", first)
+	}
+	if !first.MarkedRead {
+		t.Fatal("reading the latest messages of a chat must mark it read, like opening it")
 	}
 	if first.Messages[1].SenderName != "You" {
 		t.Fatalf("own message sender: %+v", first.Messages[1])
@@ -96,7 +100,7 @@ func TestListMessagesHistoryCursor(t *testing.T) {
 		}
 	}).ThenResult(&tg.MessagesMessagesSlice{Count: 3, Messages: []tg.MessageClass{tgMsg(adaPeer, 7, "seven")}})
 	second := read[MessagesResult](t, r, "list_messages", `{"chat_id":"user:1000002","limit":2,"cursor":"`+first.NextCursor+`"}`)
-	if ids(second.Messages) != "7" || second.NextCursor != "" {
+	if ids(second.Messages) != "7" || second.NextCursor != "" || second.MarkedRead { // older pages mark nothing
 		t.Fatalf("second page: %+v", second)
 	}
 	if cached, _ := r.store.Messages(ctx, MessageQuery{ChatID: "user:1000002", Limit: 10}); ids(cached) != "9,8,7" {
@@ -395,6 +399,7 @@ func TestReadRateLimit(t *testing.T) {
 	r.sleep = func(_ context.Context, d time.Duration) error { slept = append(slept, d); return nil }
 	mock.ExpectFunc(func(b bin.Encoder) {}).ThenFlood(2)
 	mock.ExpectFunc(func(b bin.Encoder) {}).ThenResult(&tg.MessagesMessages{Messages: []tg.MessageClass{tgMsg(adaPeer, 1, "ok")}})
+	expectMarkRead(t, mock, adaInput, 1)
 	if res := read[MessagesResult](t, r, "list_messages", `{"chat_id":"user:1000002"}`); len(res.Messages) != 1 || len(slept) != 1 || slept[0] != 2*time.Second {
 		t.Fatalf("short flood wait: %+v %v", res, slept)
 	}
@@ -484,5 +489,68 @@ func TestDownloadRefusals(t *testing.T) {
 	r.setState("offline")
 	if _, err := r.Download(ctx, "user:1000002", "9"); !errors.Is(err, ErrClosed) {
 		t.Errorf("offline: %v", err)
+	}
+}
+
+func expectMarkRead(t *testing.T, mock *tgmock.Mock, peer tg.InputPeerClass, maxID int) {
+	t.Helper()
+	mock.ExpectFunc(func(b bin.Encoder) {
+		if req := b.(*tg.MessagesReadHistoryRequest); req.Peer.String() != peer.String() || req.MaxID != maxID {
+			t.Errorf("read history request: %+v", req)
+		}
+	}).ThenResult(&tg.MessagesAffectedMessages{Pts: 1, PtsCount: 1})
+}
+
+func TestChannelHistoryShowsSponsoredMessage(t *testing.T) {
+	r, mock := onlineRuntime(t)
+	r.store.UpsertPeers(ctx, []StoredPeer{channelPeer(2000003, 23, "channel", "News", "")})
+	newsInput := &tg.InputPeerChannel{ChannelID: 2000003, AccessHash: 23}
+	news := &tg.PeerChannel{ChannelID: 2000003}
+	mock.ExpectFunc(func(b bin.Encoder) { _ = b.(*tg.MessagesGetHistoryRequest) }).
+		ThenResult(&tg.MessagesChannelMessages{Messages: []tg.MessageClass{tgMsg(news, 41, "post two"), tgMsg(news, 40, "post one")}})
+	mock.ExpectFunc(func(b bin.Encoder) {
+		req := b.(*tg.ChannelsReadHistoryRequest)
+		if req.Channel.(*tg.InputChannel).ChannelID != 2000003 || req.MaxID != 41 {
+			t.Errorf("channel read request: %+v", req)
+		}
+	}).ThenTrue()
+	mock.ExpectFunc(func(b bin.Encoder) {
+		if req := b.(*tg.MessagesGetSponsoredMessagesRequest); req.Peer.String() != newsInput.String() {
+			t.Errorf("sponsored request: %+v", req)
+		}
+	}).ThenResult(&tg.MessagesSponsoredMessages{Messages: []tg.SponsoredMessage{{
+		RandomID: []byte{9, 9}, Title: "Ad title", Message: "Ad text", URL: "https://example.com/ad", ButtonText: "Open", SponsorInfo: "Sponsor Ltd", Recommended: true,
+	}}})
+	mock.ExpectFunc(func(b bin.Encoder) {
+		if req := b.(*tg.MessagesViewSponsoredMessageRequest); string(req.RandomID) != "\x09\x09" {
+			t.Errorf("view request: %+v", req)
+		}
+	}).ThenTrue()
+	res := read[MessagesResult](t, r, "list_messages", `{"chat_id":"channel:2000003"}`)
+	want := &SponsoredRecord{Title: "Ad title", Text: "Ad text", URL: "https://example.com/ad", ButtonText: "Open", SponsorInfo: "Sponsor Ltd", Recommended: true}
+	if ids(res.Messages) != "41,40" || !res.MarkedRead || res.Sponsored == nil || *res.Sponsored != *want {
+		t.Fatalf("channel page: %+v %+v", res, res.Sponsored)
+	}
+}
+
+func TestReadExtrasNeverFailTheRead(t *testing.T) {
+	r, mock := onlineRuntime(t)
+	r.store.UpsertPeers(ctx, []StoredPeer{channelPeer(2000003, 23, "channel", "News", "")})
+	news := &tg.PeerChannel{ChannelID: 2000003}
+	mock.ExpectFunc(func(bin.Encoder) {}).ThenResult(&tg.MessagesChannelMessages{Messages: []tg.MessageClass{tgMsg(news, 41, "post")}})
+	mock.ExpectFunc(func(bin.Encoder) {}).ThenRPCErr(&tgerr.Error{Code: 400, Message: "CHANNEL_PRIVATE", Type: "CHANNEL_PRIVATE"})
+	mock.ExpectFunc(func(bin.Encoder) {}).ThenResult(&tg.MessagesSponsoredMessagesEmpty{})
+	res := read[MessagesResult](t, r, "list_messages", `{"chat_id":"channel:2000003"}`)
+	if ids(res.Messages) != "41" || res.MarkedRead || res.Sponsored != nil {
+		t.Fatalf("with failing extras: %+v", res)
+	}
+	// Searching, or reading an empty chat, marks nothing and asks for no ad.
+	mock.ExpectFunc(func(b bin.Encoder) { _ = b.(*tg.MessagesSearchRequest) }).ThenResult(&tg.MessagesMessages{Messages: []tg.MessageClass{tgMsg(news, 41, "post")}})
+	if res := read[MessagesResult](t, r, "list_messages", `{"chat_id":"channel:2000003","query":"post"}`); res.MarkedRead || res.Sponsored != nil {
+		t.Fatalf("search: %+v", res)
+	}
+	mock.ExpectFunc(func(b bin.Encoder) { _ = b.(*tg.MessagesGetHistoryRequest) }).ThenResult(&tg.MessagesMessages{})
+	if res := read[MessagesResult](t, r, "list_messages", `{"chat_id":"user:1000002"}`); res.MarkedRead {
+		t.Fatalf("empty chat: %+v", res)
 	}
 }

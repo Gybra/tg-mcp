@@ -10,7 +10,7 @@ Only the latest release is supported.
 
 - **Every outgoing message needs an approval** signed by the paired approver (the pi-tg extension) for that exact account, recipient, text and file. Approvals are single use, expire after 120 seconds and are checked by the bridge itself, whichever program calls it. See [docs/approval-protocol-v1.md](docs/approval-protocol-v1.md).
 - **No retries of a send.** If a send is interrupted, the bridge reports that delivery is uncertain and never sends it again on its own.
-- **No implicit account changes.** The bridge never joins chats, imports contacts, marks messages as read, shows typing or online status, reacts, forwards, schedules or pays.
+- **No implicit account changes.** The bridge never joins chats, imports contacts, shows typing or online status, reacts, forwards, schedules or pays. The only change it makes while reading is the one Telegram's terms require: reading the latest messages of a chat marks it read, as opening it in a Telegram app does.
 - **The local API** listens only on loopback (`127.0.0.1:8081` by default), requires a random 32-byte token on every request and rejects requests that come from web browsers or name another host.
 - **Login secrets.** Phone numbers, login codes and 2FA passwords are read from the terminal or standard input, never from command arguments, and are not written to logs, files or events.
 - **Files:** sending reads only regular files placed in the `outbox` folder. Downloads get generated names. Obvious credential files and PEM private keys are refused. Self-destructing media is not downloaded.
