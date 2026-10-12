@@ -485,7 +485,8 @@ func (s *Store) ClearMessages(ctx context.Context) error {
 	return err
 }
 
-const messageSelect = `SELECT m.chat_id, COALESCE(c.name, ''), m.message_id, m.sender_id, COALESCE(s.name, ''), m.text, m.date, m.edit_date, m.outgoing,
+const messageSelect = `SELECT m.chat_id, COALESCE(c.name, ''), m.message_id, m.sender_id,
+	CASE WHEN m.outgoing THEN 'You' ELSE COALESCE(s.name, '') END, m.text, m.date, m.edit_date, m.outgoing,
 	m.media_type, m.media_name, m.media_mime, m.media_size, m.media_duration, m.reply_to, m.topic_id
 	FROM messages m LEFT JOIN peers s ON s.peer_id = m.sender_id LEFT JOIN peers c ON c.peer_id = m.chat_id`
 

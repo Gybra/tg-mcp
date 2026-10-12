@@ -57,7 +57,10 @@ type loginSteps struct {
 	after         func(time.Duration) <-chan time.Time
 }
 
-const maxLoginAttempts = 3
+const (
+	maxLoginAttempts = 3
+	minQRWait        = 5 * time.Second
+)
 
 var (
 	errAlreadyLoggedIn = errors.New("this computer is already logged in to Telegram; to use another account, log out first with telegram-mcp logout")
@@ -108,7 +111,8 @@ func loginWithQR(ctx context.Context, s loginSteps, out func(LoginEvent)) (*tg.A
 		if err != nil {
 			return nil, err
 		}
-		valid := time.Until(token.Expires())
+		// A computer clock ahead of Telegram's makes a fresh code look expired; never refresh in a tight loop.
+		valid := max(time.Until(token.Expires()), minQRWait)
 		out(LoginEvent{Event: "qr", Modules: modules, ExpiresIn: max(int(valid.Seconds()), 1)})
 		select {
 		case <-ctx.Done():

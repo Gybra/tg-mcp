@@ -62,6 +62,11 @@ var (
 	newsChan = &tg.Channel{ID: 2000003, AccessHash: 23, Title: "News", Broadcast: true, Photo: &tg.ChatPhotoEmpty{}}
 )
 
+func sent(m *tg.Message) *tg.Message {
+	m.Out = true
+	return m
+}
+
 func ids(messages []MessageRecord) string {
 	var out []string
 	for _, m := range messages {
@@ -77,10 +82,13 @@ func TestListMessagesHistoryCursor(t *testing.T) {
 		if req.Limit != 2 || req.OffsetID != 0 || req.Peer.String() != adaInput.String() {
 			t.Errorf("first page request: %+v", req)
 		}
-	}).ThenResult(&tg.MessagesMessagesSlice{Count: 3, Messages: []tg.MessageClass{tgMsg(adaPeer, 9, "nine"), tgMsg(adaPeer, 8, "eight")}, Users: []tg.UserClass{adaUser}})
+	}).ThenResult(&tg.MessagesMessagesSlice{Count: 3, Messages: []tg.MessageClass{tgMsg(adaPeer, 9, "nine"), sent(tgMsg(adaPeer, 8, "eight"))}, Users: []tg.UserClass{adaUser, me}})
 	first := read[MessagesResult](t, r, "list_messages", `{"chat_id":"user:1000002","limit":2}`)
 	if ids(first.Messages) != "9,8" || first.Source != "telegram" || first.NextCursor == "" || first.Messages[0].SenderName != "Ada Lovelace" || first.Messages[0].ChatName != "Ada Lovelace" {
 		t.Fatalf("first page: %+v", first)
+	}
+	if first.Messages[1].SenderName != "You" {
+		t.Fatalf("own message sender: %+v", first.Messages[1])
 	}
 	mock.ExpectFunc(func(b bin.Encoder) {
 		if req := b.(*tg.MessagesGetHistoryRequest); req.OffsetID != 8 {

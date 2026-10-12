@@ -310,6 +310,9 @@ func (r *Runtime) messagesFrom(ctx context.Context, res tg.MessagesMessagesClass
 		cached = append(cached, m)
 		rec := m.MessageRecord
 		rec.ChatName, rec.SenderName = r.peerName(ctx, names, rec.ChatID), r.peerName(ctx, names, rec.SenderID)
+		if rec.Outgoing {
+			rec.SenderName = "You" // not the name of the user's Saved Messages chat
+		}
 		records = append(records, rec)
 	}
 	if err := r.store.UpsertMessages(ctx, cached); err != nil {

@@ -274,3 +274,37 @@ func TestQRDecodes(t *testing.T) {
 		t.Fatalf("decoded %v, %v", result, err)
 	}
 }
+
+func TestLoginQRExpiredByClockSkew(t *testing.T) {
+	// A computer clock ahead of Telegram's makes every code look expired: never refresh in a tight loop.
+	var waits []time.Duration
+	exports := 0
+	accepted := make(chan struct{}, 1)
+	steps := loginSteps{
+		exportQR: func(context.Context) (qrlogin.Token, error) {
+			exports++
+			if exports == 3 {
+				accepted <- struct{}{}
+			}
+			return qrlogin.NewToken([]byte{byte(exports)}, int(time.Now().Add(-time.Minute).Unix())), nil
+		},
+		importQR:   func(context.Context) (*tg.AuthAuthorization, error) { return authorized() },
+		qrAccepted: accepted,
+		after: func(d time.Duration) <-chan time.Time {
+			waits = append(waits, d)
+			if exports < 3 {
+				return immediately(d)
+			}
+			return never(d)
+		},
+	}
+	run := &loginRun{}
+	if _, err := runLogin(ctx, steps, "qr", run.out, run.answer); err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range waits {
+		if w < minQRWait {
+			t.Fatalf("waited %v between QR codes, want at least %v", w, minQRWait)
+		}
+	}
+}

@@ -42,6 +42,11 @@ func msg(chatID string, id int, minute int, sender, text string) CachedMessage {
 	return CachedMessage{MessageRecord: MessageRecord{ChatID: chatID, MessageID: itoa(id), SenderID: sender, Text: text, Date: at(minute)}}
 }
 
+func outgoing(m CachedMessage) CachedMessage {
+	m.Outgoing = true
+	return m
+}
+
 func seedPeers(t *testing.T, store *Store) {
 	t.Helper()
 	if err := store.UpsertPeers(ctx, []StoredPeer{ada, adam, self, club, forum}); err != nil {
@@ -232,7 +237,7 @@ func TestMessageQueries(t *testing.T) {
 	seedPeers(t, store)
 	store.UpsertMessages(ctx, []CachedMessage{
 		msg("user:1000002", 1, 1, "user:1000002", "Hello Ada"),
-		msg("user:1000002", 2, 2, "user:1000001", "hi back"),
+		outgoing(msg("user:1000002", 2, 2, "user:1000001", "hi back")),
 		msg("chat:3000001", 5, 3, "user:1000003", "Book 50% off"),
 	})
 	cases := map[string]struct {
@@ -258,7 +263,8 @@ func TestMessageQueries(t *testing.T) {
 		}
 	}
 	got, _ := store.Messages(ctx, MessageQuery{ChatID: "user:1000002", Limit: 1})
-	if got[0].SenderName != "Saved Messages" || got[0].ChatName != "Ada Lovelace" || got[0].Date != at(2) {
+	// Your own messages say "You", not the name of your Saved Messages chat.
+	if got[0].SenderName != "You" || got[0].ChatName != "Ada Lovelace" || got[0].Date != at(2) {
 		t.Fatalf("message record: %+v", got[0])
 	}
 }
