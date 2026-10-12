@@ -29,7 +29,7 @@ func openTestStore(t *testing.T) *Store {
 
 // Fictional people and groups.
 var (
-	ada   = StoredPeer{Ref: PeerRef{Type: "user", ID: 1000002, AccessHash: 11}, PeerRecord: PeerRecord{PeerID: "user:1000002", Kind: "user", Name: "Ada Lovelace", Username: "ada", Phone: "15550000002", IsContact: true}}
+	ada   = StoredPeer{Ref: PeerRef{Type: "user", ID: 1000002, AccessHash: 11}, PeerRecord: PeerRecord{PeerID: "user:1000002", Kind: "user", Name: "Ada Lovelace", Username: "adalove", Phone: "15550000002", IsContact: true}}
 	adam  = StoredPeer{Ref: PeerRef{Type: "user", ID: 1000003, AccessHash: 12}, PeerRecord: PeerRecord{PeerID: "user:1000003", Kind: "user", Name: "Adam Smith", Username: "adamsmith"}}
 	self  = StoredPeer{Ref: PeerRef{Type: "user", ID: 1000001, AccessHash: 10}, PeerRecord: PeerRecord{PeerID: "user:1000001", Kind: "saved_messages", Name: "Saved Messages"}}
 	club  = StoredPeer{Ref: PeerRef{Type: "chat", ID: 3000001}, PeerRecord: PeerRecord{PeerID: "chat:3000001", Kind: "group", Name: "Book club"}}
@@ -120,13 +120,13 @@ func TestStoreUpsertAndFind(t *testing.T) {
 	if found, _ := store.FindPeers(ctx, "100%_", true, 10); len(found) != 0 {
 		t.Fatalf("LIKE wildcards must be literal: %+v", found)
 	}
-	if byName, _ := store.PeersByUsername(ctx, "ADA"); len(byName) != 1 || byName[0].PeerID != "user:1000002" {
+	if byName, _ := store.PeersByUsername(ctx, "ADALOVE"); len(byName) != 1 || byName[0].PeerID != "user:1000002" {
 		t.Fatalf("username lookup is case-insensitive and exact: %+v", byName)
 	}
 	if byPhone, _ := store.PeersByPhone(ctx, "15550000002"); len(byPhone) != 1 {
 		t.Fatalf("phone lookup: %+v", byPhone)
 	}
-	if byName, _ := store.PeersByUsername(ctx, "ad"); len(byName) != 0 {
+	if byName, _ := store.PeersByUsername(ctx, "adalov"); len(byName) != 0 {
 		t.Fatalf("username lookup must be exact: %+v", byName)
 	}
 }
@@ -258,7 +258,7 @@ func TestMessageQueries(t *testing.T) {
 		}
 	}
 	got, _ := store.Messages(ctx, MessageQuery{ChatID: "user:1000002", Limit: 1})
-	if got[0].SenderName != "Saved Messages" || got[0].Date != at(2) {
+	if got[0].SenderName != "Saved Messages" || got[0].ChatName != "Ada Lovelace" || got[0].Date != at(2) {
 		t.Fatalf("message record: %+v", got[0])
 	}
 }

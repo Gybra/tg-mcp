@@ -99,3 +99,18 @@ func TestClientMapsRateLimit(t *testing.T) {
 		t.Fatalf("got %v, want ErrRateLimited", err)
 	}
 }
+
+func TestClientKeepsUserMessage(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+		w.Write([]byte(`{"error":"not_found","message":"This phone number is not visible to you."}`))
+	}))
+	defer server.Close()
+	client := NewBridgeClient(testAddress, bytes.Repeat([]byte{1}, 32))
+	client.baseURL = server.URL
+	var out any
+	err := client.Read(context.Background(), "get_direct_chat_by_contact", map[string]any{}, &out)
+	if !errors.Is(err, ErrNotFound) || userMessage(err) != "This phone number is not visible to you." {
+		t.Fatalf("got %v (%q)", err, userMessage(err))
+	}
+}

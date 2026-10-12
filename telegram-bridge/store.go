@@ -101,6 +101,7 @@ type StoredPeer struct {
 // MessageRecord is one message as shown to clients; a message is identified by chat_id and message_id.
 type MessageRecord struct {
 	ChatID        string     `json:"chat_id"`
+	ChatName      string     `json:"chat_name,omitempty"`
 	MessageID     string     `json:"message_id"`
 	SenderID      string     `json:"sender_id,omitempty"`
 	SenderName    string     `json:"sender_name,omitempty"`
@@ -484,9 +485,9 @@ func (s *Store) ClearMessages(ctx context.Context) error {
 	return err
 }
 
-const messageSelect = `SELECT m.chat_id, m.message_id, m.sender_id, COALESCE(s.name, ''), m.text, m.date, m.edit_date, m.outgoing,
+const messageSelect = `SELECT m.chat_id, COALESCE(c.name, ''), m.message_id, m.sender_id, COALESCE(s.name, ''), m.text, m.date, m.edit_date, m.outgoing,
 	m.media_type, m.media_name, m.media_mime, m.media_size, m.media_duration, m.reply_to, m.topic_id
-	FROM messages m LEFT JOIN peers s ON s.peer_id = m.sender_id`
+	FROM messages m LEFT JOIN peers s ON s.peer_id = m.sender_id LEFT JOIN peers c ON c.peer_id = m.chat_id`
 
 // Messages lists cached messages newest first.
 func (s *Store) Messages(ctx context.Context, q MessageQuery) ([]MessageRecord, error) {
@@ -553,7 +554,7 @@ func (s *Store) queryMessages(ctx context.Context, query string, args ...any) ([
 	for rows.Next() {
 		var m MessageRecord
 		var id, date, edit int64
-		if err := rows.Scan(&m.ChatID, &id, &m.SenderID, &m.SenderName, &m.Text, &date, &edit, &m.Outgoing,
+		if err := rows.Scan(&m.ChatID, &m.ChatName, &id, &m.SenderID, &m.SenderName, &m.Text, &date, &edit, &m.Outgoing,
 			&m.MediaType, &m.MediaName, &m.MediaMIME, &m.MediaSize, &m.MediaDuration, &m.ReplyTo, &m.TopicID); err != nil {
 			return nil, err
 		}

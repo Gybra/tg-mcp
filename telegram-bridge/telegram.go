@@ -335,7 +335,7 @@ func (r *Runtime) syncDialogs(ctx context.Context, api dialogsAPI) error {
 			if !ok {
 				break
 			}
-			last, err := r.storeDialogs(ctx, page, folder == 1)
+			last, err := r.storeDialogs(ctx, page)
 			if err != nil {
 				return err
 			}
@@ -351,8 +351,16 @@ func (r *Runtime) syncDialogs(ctx context.Context, api dialogsAPI) error {
 	return nil
 }
 
-// storeDialogs caches one page of dialogs with their peers and top messages and returns the last dialog's offset.
-func (r *Runtime) storeDialogs(ctx context.Context, page tg.ModifiedMessagesDialogs, archived bool) (*dialogOffset, error) {
+// dialogData is a page of dialogs with the peers and top messages that come with it.
+type dialogData interface {
+	GetDialogs() []tg.DialogClass
+	GetMessages() []tg.MessageClass
+	GetChats() []tg.ChatClass
+	GetUsers() []tg.UserClass
+}
+
+// storeDialogs caches dialogs with their peers and top messages and returns the last dialog's offset.
+func (r *Runtime) storeDialogs(ctx context.Context, page dialogData) (*dialogOffset, error) {
 	peers := peersFromLists(page.GetUsers(), page.GetChats())
 	if err := r.store.UpsertPeers(ctx, peers); err != nil {
 		return nil, err
@@ -382,7 +390,7 @@ func (r *Runtime) storeDialogs(ctx context.Context, page tg.ModifiedMessagesDial
 		}
 		chatID := peerID(dialog.Peer)
 		date := dates[chatID+"/"+strconv.Itoa(dialog.TopMessage)]
-		state := ChatState{ChatID: chatID, Archived: archived, UnreadCount: dialog.UnreadCount, TopMessageID: dialog.TopMessage, LastMessageTime: time.Unix(int64(date), 0)}
+		state := ChatState{ChatID: chatID, Archived: dialog.FolderID == 1, UnreadCount: dialog.UnreadCount, TopMessageID: dialog.TopMessage, LastMessageTime: time.Unix(int64(date), 0)}
 		if err := r.store.UpsertChat(ctx, state); err != nil {
 			return nil, err
 		}

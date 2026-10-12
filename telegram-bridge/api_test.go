@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -527,4 +528,20 @@ func decodeHex(t *testing.T, s string) []byte {
 		t.Fatal(err)
 	}
 	return b
+}
+
+func TestAPIUserMessages(t *testing.T) {
+	a := newAPITest(t)
+	a.reads.err = userError(ErrInvalidRequest, "Several contacts match; pass a peer_id.")
+	rec := a.request("POST", "/api/read/get_direct_chat_by_contact", `{}`)
+	var body struct{ Error, Message string }
+	json.Unmarshal(rec.Body.Bytes(), &body)
+	if rec.Code != http.StatusBadRequest || body.Error != "invalid_request" || body.Message != "Several contacts match; pass a peer_id." {
+		t.Fatalf("user message: %d %s", rec.Code, rec.Body)
+	}
+	// Ordinary wrapped errors may hold internal details and are never forwarded.
+	a.reads.err = fmt.Errorf("%w: open /Users/ada/data", ErrInvalidRequest)
+	if rec := a.request("POST", "/api/read/list_chats", `{}`); strings.Contains(rec.Body.String(), "/Users") || strings.Contains(rec.Body.String(), "message") {
+		t.Fatalf("internal detail forwarded: %s", rec.Body)
+	}
 }

@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"time"
+	"unicode/utf8"
 )
 
 const bridgeTimeout = 180 * time.Second
@@ -141,13 +142,18 @@ func (c *BridgeClient) do(ctx context.Context, method, path string, body, result
 
 func bridgeError(data []byte) error {
 	var body struct {
-		Error string `json:"error"`
+		Error   string `json:"error"`
+		Message string `json:"message"`
 	}
 	if json.Unmarshal(data, &body) == nil {
 		for _, known := range knownBridgeErrors {
-			if body.Error == known.Error() {
-				return known
+			if body.Error != known.Error() {
+				continue
 			}
+			if body.Message != "" && len(body.Message) <= 500 && utf8.ValidString(body.Message) {
+				return userError(known, body.Message)
+			}
+			return known
 		}
 	}
 	return errBadBridgeResponse

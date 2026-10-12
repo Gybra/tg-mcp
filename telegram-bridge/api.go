@@ -331,11 +331,35 @@ var errorStatus = []struct {
 	{ErrSendFailed, http.StatusBadGateway},
 }
 
-// writeError replies with a fixed error code; underlying error details never reach the client.
+// userFacingError carries a message written for the client, never internal details.
+type userFacingError struct {
+	code    error
+	message string
+}
+
+func (e *userFacingError) Error() string { return e.code.Error() + ": " + e.message }
+func (e *userFacingError) Unwrap() error { return e.code }
+
+// userError attaches guidance for the user or model to an error code, for example how to fix a request.
+func userError(code error, message string) error {
+	return &userFacingError{code: code, message: message}
+}
+
+// userMessage returns the guidance attached with userError, or "".
+func userMessage(err error) string {
+	var u *userFacingError
+	if errors.As(err, &u) {
+		return u.message
+	}
+	return ""
+}
+
+// writeError replies with a fixed error code. Only guidance attached with userError
+// is forwarded; underlying error details never reach the client.
 func writeError(w http.ResponseWriter, err error) {
 	for _, known := range errorStatus {
 		if errors.Is(err, known.err) {
-			writeCode(w, known.status, known.err.Error(), "")
+			writeCode(w, known.status, known.err.Error(), userMessage(err))
 			return
 		}
 	}
