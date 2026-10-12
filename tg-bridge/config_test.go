@@ -44,7 +44,7 @@ func (c *fakeConsole) Confirm(question string) (bool, error) {
 
 func privateDataDir(t *testing.T) string {
 	t.Helper()
-	dir := filepath.Join(t.TempDir(), "Application Support", "telegram-mcp")
+	dir := filepath.Join(t.TempDir(), "Application Support", "tg-mcp")
 	if err := EnsurePrivateDir(dir); err != nil {
 		t.Fatalf("EnsurePrivateDir: %v", err)
 	}
@@ -66,11 +66,11 @@ func TestDataDirResolution(t *testing.T) {
 	cases := []struct {
 		platform, localAppData, xdg, want string
 	}{
-		{"darwin", "", "", filepath.Join(home, "Library", "Application Support", "telegram-mcp")},
-		{"linux", "", "", filepath.Join(home, ".local", "share", "telegram-mcp")},
-		{"linux", "", xdg, filepath.Join(xdg, "telegram-mcp")},
-		{"linux", "", "relative/xdg", filepath.Join(home, ".local", "share", "telegram-mcp")},
-		{"windows", localAppData, "", filepath.Join(localAppData, "telegram-mcp")},
+		{"darwin", "", "", filepath.Join(home, "Library", "Application Support", "tg-mcp")},
+		{"linux", "", "", filepath.Join(home, ".local", "share", "tg-mcp")},
+		{"linux", "", xdg, filepath.Join(xdg, "tg-mcp")},
+		{"linux", "", "relative/xdg", filepath.Join(home, ".local", "share", "tg-mcp")},
+		{"windows", localAppData, "", filepath.Join(localAppData, "tg-mcp")},
 	}
 	for _, c := range cases {
 		got, err := ResolveDataDir(c.platform, home, c.localAppData, c.xdg)

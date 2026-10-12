@@ -1,4 +1,4 @@
-module telegram-mcp
+module tg-mcp
 
 go 1.27.0
 

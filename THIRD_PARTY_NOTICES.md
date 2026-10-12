@@ -2,7 +2,7 @@
 
 This project's own source code is licensed under the MIT License (see [LICENSE](LICENSE)).
 
-A compiled `telegram-mcp` executable also contains the Go modules listed below, each under its own license. All of them are permissive licenses (MIT, MIT-0, BSD-3-Clause, ISC, Apache-2.0); none is a copyleft license. Release archives include `THIRD_PARTY_LICENSES.txt` with the full license text of every module, as these licenses require. This file is an inventory, not legal advice.
+A compiled `tg-mcp` executable also contains the Go modules listed below, each under its own license. All of them are permissive licenses (MIT, MIT-0, BSD-3-Clause, ISC, Apache-2.0); none is a copyleft license. Release archives include `THIRD_PARTY_LICENSES.txt` with the full license text of every module, as these licenses require. This file is an inventory, not legal advice.
 
 Modules compiled into the bridge (from `go list -deps`, with each license identified from the module's own license file):
 
@@ -50,4 +50,4 @@ Modules compiled into the bridge (from `go list -deps`, with each license identi
 
 The Go standard library and runtime are licensed under the BSD-3-Clause license.
 
-Update this table whenever `telegram-bridge/go.mod` changes.
+Update this table whenever `tg-bridge/go.mod` changes.

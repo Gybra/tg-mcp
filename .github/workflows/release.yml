@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: telegram-bridge
+        working-directory: tg-bridge
     env:
       GOTOOLCHAIN: local
       CGO_ENABLED: "0"
@@ -33,9 +33,9 @@ jobs:
           mkdir -p ../dist
           for target in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 windows/amd64 windows/arm64; do
             os=${target%/*}; arch=${target#*/}; ext=""; [ "$os" = windows ] && ext=".exe"
-            GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$version" -o "../dist/telegram-mcp-$os-$arch$ext" .
+            GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$version" -o "../dist/tg-mcp-$os-$arch$ext" .
           done
-          cd ../dist && sha256sum telegram-mcp-* > SHA256SUMS && cat SHA256SUMS
+          cd ../dist && sha256sum tg-mcp-* > SHA256SUMS && cat SHA256SUMS
       - name: Collect third-party licenses
         # MIT, BSD and Apache-2.0 require their license texts to travel with the binaries.
         run: |
@@ -50,13 +50,13 @@ jobs:
           cat "$(go env GOROOT)/LICENSE" >> ../dist/THIRD_PARTY_LICENSES.txt
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/telegram-mcp-*
+          subject-path: dist/tg-mcp-*
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > ../dist/NOTES.md <<NOTES
-          Binaries for telegram-mcp ${GITHUB_REF_NAME}, built from [this tag's source](https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}).
+          Binaries for tg-mcp ${GITHUB_REF_NAME}, built from [this tag's source](https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}).
 
           Check a download against \`SHA256SUMS\`, or verify its build provenance with \`gh attestation verify <file> --repo ${GITHUB_REPOSITORY}\`.
 
@@ -64,4 +64,4 @@ jobs:
 
           Unofficial: not affiliated with Telegram. Use of the Telegram API is subject to Telegram's API Terms of Service.
           NOTES
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "telegram-mcp ${GITHUB_REF_NAME}" --notes-file ../dist/NOTES.md ../dist/telegram-mcp-* ../dist/SHA256SUMS ../dist/THIRD_PARTY_LICENSES.txt
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "tg-mcp ${GITHUB_REF_NAME}" --notes-file ../dist/NOTES.md ../dist/tg-mcp-* ../dist/SHA256SUMS ../dist/THIRD_PARTY_LICENSES.txt

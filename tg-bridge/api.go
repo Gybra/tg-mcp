@@ -49,7 +49,7 @@ type APIConfig struct {
 	Token          []byte
 	RevokeApprover func() error
 	Status         func() RuntimeStatus
-	Shutdown       func() // stops the bridge gracefully; used by `telegram-mcp stop`
+	Shutdown       func() // stops the bridge gracefully; used by `tg-mcp stop`
 }
 
 // ReadService answers the read-only tools. Unknown tools and arguments fail with ErrInvalidRequest.

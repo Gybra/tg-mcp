@@ -13,7 +13,7 @@
 
 | Actor | Can | Protection |
 |---|---|---|
-| The AI model, manipulated by a message or document | Call the MCP tools, run Pi's file and shell tools | Sends need your approval in Pi; the pi-telegram extension blocks its file and shell tools from the bridge's data, credentials and login, logout and pairing commands, except the outbox and downloads folders. |
+| The AI model, manipulated by a message or document | Call the MCP tools, run Pi's file and shell tools | Sends need your approval in Pi; the pi-tg extension blocks its file and shell tools from the bridge's data, credentials and login, logout and pairing commands, except the outbox and downloads folders. |
 | Another local program using the API | Send HTTP requests to the loopback API | Token on every request; sends still need a signed approval; no API route can create an approver or log in. |
 | A web page you visit | Send requests to localhost | Requests with an `Origin` or a host other than the bridge's own address are rejected (also DNS rebinding). |
 | Someone on your network | Connect to your computer | The API listens only on loopback. |

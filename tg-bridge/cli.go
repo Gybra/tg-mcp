@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const usageText = `Usage: telegram-mcp <command>
+const usageText = `Usage: tg-mcp <command>
 
 Set up and run:
   setup               Store your Telegram API credentials, log in and choose autostart (interactive)
@@ -48,7 +48,7 @@ const appGuide = `To connect to Telegram, this computer needs your own API crede
   1. Open https://my.telegram.org in a browser and log in with your phone number.
      Telegram sends the login code to your Telegram app, not by SMS.
   2. Click "API development tools".
-  3. Fill in the form: App title "telegram-mcp", Short name "telegrammcp",
+  3. Fill in the form: App title "tg-mcp", Short name "tgmcp",
      Platform "Desktop". URL and description can stay empty. Click "Create application".
   4. The page shows "App api_id" (a number) and "App api_hash" (32 letters and digits).
 
@@ -333,7 +333,7 @@ func (c *CLI) start(ctx context.Context) error {
 		return err
 	}
 	if !c.waitFor(ctx, true) {
-		return errors.New("the bridge did not start; see telegram-mcp logs")
+		return errors.New("the bridge did not start; see tg-mcp logs")
 	}
 	fmt.Fprintln(c.Stdout, "The bridge is running.")
 	return nil
@@ -348,7 +348,7 @@ func (c *CLI) stop(ctx context.Context) error {
 		return err
 	}
 	if !c.waitFor(ctx, false) {
-		return errors.New("the bridge did not stop; see telegram-mcp logs")
+		return errors.New("the bridge did not stop; see tg-mcp logs")
 	}
 	fmt.Fprintln(c.Stdout, "The bridge stopped.")
 	return nil
@@ -399,14 +399,14 @@ func (c *CLI) printStatus(ctx context.Context, asJSON bool) error {
 	if asJSON {
 		return json.NewEncoder(c.Stdout).Encode(s)
 	}
-	bridge := "not running (start it with telegram-mcp start)"
+	bridge := "not running (start it with tg-mcp start)"
 	if s.Running {
 		bridge = "running, " + strings.ReplaceAll(s.State, "_", " ")
 	}
-	account := "not logged in (run telegram-mcp setup)"
+	account := "not logged in (run tg-mcp setup)"
 	switch {
 	case !s.Configured:
-		account = "not set up (run telegram-mcp setup)"
+		account = "not set up (run tg-mcp setup)"
 	case s.LoggedIn:
 		account = "logged in"
 	}
@@ -414,7 +414,7 @@ func (c *CLI) printStatus(ctx context.Context, asJSON bool) error {
 	if s.Autostart {
 		autostart = "on"
 	}
-	fmt.Fprintf(c.Stdout, "telegram-mcp %s\nBridge:    %s\nTelegram:  %s\nAutostart: %s\nAPI:       127.0.0.1:%d\nData:      %s\nLog:       %s\n",
+	fmt.Fprintf(c.Stdout, "tg-mcp %s\nBridge:    %s\nTelegram:  %s\nAutostart: %s\nAPI:       127.0.0.1:%d\nData:      %s\nLog:       %s\n",
 		s.Version, bridge, account, autostart, s.APIPort, s.DataDir, s.LogFile)
 	return nil
 }
@@ -444,7 +444,7 @@ func (c *CLI) autostart(ctx context.Context, enable bool) error {
 		if err := DisableAutostart(ctx, c.Service, c.Command); err != nil {
 			return err
 		}
-		fmt.Fprintln(c.Stdout, "Autostart is off and the bridge is stopped. Run telegram-mcp start to run it until you log out.")
+		fmt.Fprintln(c.Stdout, "Autostart is off and the bridge is stopped. Run tg-mcp start to run it until you log out.")
 		return nil
 	}
 	if _, err := LoadOrCreateToken(c.DataDir, rand.Reader); err != nil {
@@ -467,10 +467,10 @@ func (c *CLI) pairPi() error {
 
 func (c *CLI) login(ctx context.Context, method string, asJSON bool) error {
 	if _, ok := c.running(ctx); ok {
-		return errors.New("the bridge is running; stop it first with telegram-mcp stop")
+		return errors.New("the bridge is running; stop it first with tg-mcp stop")
 	}
 	if _, err := LoadAppConfig(c.DataDir); err != nil {
-		return errors.New("store the API credentials first: telegram-mcp setup, or telegram-mcp set-app")
+		return errors.New("store the API credentials first: tg-mcp setup, or tg-mcp set-app")
 	}
 	if asJSON {
 		encoder := json.NewEncoder(c.Stdout)
@@ -569,7 +569,7 @@ func (c *CLI) setup(ctx context.Context) error {
 			return err
 		}
 		if !ok {
-			fmt.Fprintln(c.Stdout, "Not logged in yet: run telegram-mcp setup again when you are ready.")
+			fmt.Fprintln(c.Stdout, "Not logged in yet: run tg-mcp setup again when you are ready.")
 			return nil
 		}
 		if status.Running { // a bridge without a session holds the port
@@ -604,7 +604,7 @@ func (c *CLI) setup(ctx context.Context) error {
 	if err := c.start(ctx); err != nil {
 		return err
 	}
-	fmt.Fprintf(c.Stdout, "\nTo use it from Pi: pi install npm:pi-telegram, then run /telegram-setup in Pi.\nOther MCP clients: run %q with the argument \"mcp\" over stdio.\n", c.Executable)
+	fmt.Fprintf(c.Stdout, "\nTo use it from Pi: pi install npm:@gybra/pi-tg, then run /telegram-setup in Pi.\nOther MCP clients: run %q with the argument \"mcp\" over stdio.\n", c.Executable)
 	return nil
 }
 
@@ -662,10 +662,10 @@ func (c *CLI) uninstall(ctx context.Context, purge, logout, yes bool) error {
 		}
 		fmt.Fprintln(c.Stdout, "Local data deleted.")
 	} else {
-		fmt.Fprintln(c.Stdout, "Data kept in "+c.DataDir+" (delete it with telegram-mcp uninstall --purge).")
+		fmt.Fprintln(c.Stdout, "Data kept in "+c.DataDir+" (delete it with tg-mcp uninstall --purge).")
 	}
 	if !logout {
-		fmt.Fprintln(c.Stdout, "The Telegram session was not ended: end it in Telegram under Settings › Devices, or with telegram-mcp logout.")
+		fmt.Fprintln(c.Stdout, "The Telegram session was not ended: end it in Telegram under Settings › Devices, or with tg-mcp logout.")
 	}
 	fmt.Fprintln(c.Stdout, "The executable "+c.Executable+" was not removed.")
 	return nil

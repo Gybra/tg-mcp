@@ -15,21 +15,21 @@ import (
 	"unicode/utf16"
 )
 
-// Autostart runs `telegram-mcp bridge` at login through the per-user service
+// Autostart runs `tg-mcp bridge` at login through the per-user service
 // manager: a LaunchAgent on macOS, a systemd user unit on Linux and a Task
 // Scheduler task on Windows. It never needs administrator rights. The bridge
-// exits with status 0 on `telegram-mcp stop`, which these definitions treat as
+// exits with status 0 on `tg-mcp stop`, which these definitions treat as
 // "stay stopped"; they restart it only after a crash, with throttling.
 const (
-	launchLabel   = "io.github.gybra.telegram-mcp"
-	systemdUnit   = "telegram-mcp.service"
-	windowsTask   = "telegram-mcp"
-	serviceMarker = "Managed by telegram-mcp"
+	launchLabel   = "io.github.gybra.tg-mcp"
+	systemdUnit   = "tg-mcp.service"
+	windowsTask   = "tg-mcp"
+	serviceMarker = "Managed by tg-mcp"
 )
 
 type ServiceConfig struct {
 	Platform   string // runtime.GOOS value
-	BinaryPath string // absolute path of the telegram-mcp executable
+	BinaryPath string // absolute path of the tg-mcp executable
 	Home       string
 	ConfigHome string // XDG config directory on Linux
 	UID        string // numeric user ID on macOS
@@ -56,7 +56,7 @@ func GenerateService(cfg ServiceConfig) ([]byte, error) {
 		absolute = windowsAbs.MatchString(cfg.BinaryPath)
 	}
 	if !absolute {
-		return nil, errors.New("the telegram-mcp path must be absolute")
+		return nil, errors.New("the tg-mcp path must be absolute")
 	}
 	switch cfg.Platform {
 	case "darwin":
@@ -66,7 +66,7 @@ func GenerateService(cfg ServiceConfig) ([]byte, error) {
 	case "windows":
 		return []byte(fmt.Sprintf(windowsTaskTemplate, serviceMarker, xmlEscape(cfg.BinaryPath))), nil
 	}
-	return nil, fmt.Errorf("autostart is not supported on %s; run telegram-mcp start after login instead", cfg.Platform)
+	return nil, fmt.Errorf("autostart is not supported on %s; run tg-mcp start after login instead", cfg.Platform)
 }
 
 // servicePath is where the definition lives; on Windows the task XML is only a temporary import file.
@@ -77,7 +77,7 @@ func servicePath(cfg ServiceConfig) string {
 	case "linux":
 		return filepath.Join(cfg.ConfigHome, "systemd", "user", systemdUnit)
 	}
-	return filepath.Join(cfg.TempDir, "telegram-mcp-task.xml")
+	return filepath.Join(cfg.TempDir, "tg-mcp-task.xml")
 }
 
 // EnableAutostart installs and starts the login service. It refuses to replace a definition it did not create.
@@ -106,7 +106,7 @@ func EnableAutostart(ctx context.Context, cfg ServiceConfig, run CommandRunner) 
 	case "linux":
 		if err := run(ctx, "systemctl", "--user", "daemon-reload"); err != nil {
 			os.Remove(path)
-			return fmt.Errorf("systemd user services are not available (%v); run telegram-mcp start after login instead", err)
+			return fmt.Errorf("systemd user services are not available (%v); run tg-mcp start after login instead", err)
 		}
 		return run(ctx, "systemctl", "--user", "enable", "--now", systemdUnit)
 	default:
@@ -175,13 +175,13 @@ func checkOwnedService(path string) error {
 		return err
 	}
 	if !bytes.Contains(data, []byte(serviceMarker)) {
-		return fmt.Errorf("%s was not created by telegram-mcp; left unchanged", path)
+		return fmt.Errorf("%s was not created by tg-mcp; left unchanged", path)
 	}
 	return nil
 }
 
 func writeAtomically(path string, data []byte) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".telegram-mcp-")
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".tg-mcp-")
 	if err != nil {
 		return err
 	}
@@ -216,7 +216,7 @@ func systemdQuote(s string) string {
 
 const launchAgentTemplate = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- %s. Remove with: telegram-mcp autostart disable -->
+<!-- %s. Remove with: tg-mcp autostart disable -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
@@ -249,7 +249,7 @@ const launchAgentTemplate = `<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 `
 
-const systemdTemplate = `# %s. Remove with: telegram-mcp autostart disable
+const systemdTemplate = `# %s. Remove with: tg-mcp autostart disable
 [Unit]
 Description=Telegram MCP bridge
 After=network-online.target
@@ -272,7 +272,7 @@ WantedBy=default.target
 const windowsTaskTemplate = `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>%s. Remove with: telegram-mcp autostart disable</Description>
+    <Description>%s. Remove with: tg-mcp autostart disable</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger>

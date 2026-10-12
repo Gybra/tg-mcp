@@ -22,15 +22,15 @@ body:
   - type: input
     id: version
     attributes:
-      label: telegram-mcp version
-      description: Output of `telegram-mcp version`
+      label: tg-mcp version
+      description: Output of `tg-mcp version`
     validations:
       required: true
   - type: dropdown
     id: client
     attributes:
       label: How do you use it?
-      options: [Pi with pi-telegram, Another MCP client, Command line only]
+      options: [Pi with pi-tg, Another MCP client, Command line only]
     validations:
       required: true
   - type: textarea
@@ -49,5 +49,5 @@ body:
     id: logs
     attributes:
       label: Relevant log lines
-      description: From `telegram-mcp logs`. Remove anything personal.
+      description: From `tg-mcp logs`. Remove anything personal.
       render: text

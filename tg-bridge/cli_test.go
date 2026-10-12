@@ -45,8 +45,8 @@ func newCLIHarness(t *testing.T) *cliHarness {
 			}
 			return h.runner.run(ctx, name, args...)
 		},
-		Executable: filepath.Join(home, "bin", "telegram-mcp"),
-		Service:    ServiceConfig{Platform: "darwin", BinaryPath: filepath.Join(home, "bin", "telegram-mcp"), Home: home, ConfigHome: filepath.Join(home, ".config"), UID: "501", TempDir: t.TempDir()},
+		Executable: filepath.Join(home, "bin", "tg-mcp"),
+		Service:    ServiceConfig{Platform: "darwin", BinaryPath: filepath.Join(home, "bin", "tg-mcp"), Home: home, ConfigHome: filepath.Join(home, ".config"), UID: "501", TempDir: t.TempDir()},
 		DataDir:    filepath.Join(home, "data"),
 		Spawn: func(binary string, args ...string) error {
 			h.spawned = append(h.spawned, append([]string{binary}, args...))
@@ -122,7 +122,7 @@ func TestCLIUsage(t *testing.T) {
 
 func TestCLIStartStopRestart(t *testing.T) {
 	h := newCLIHarness(t)
-	if code := h.run("start"); code != 1 || !strings.Contains(h.errOut.String(), "telegram-mcp setup") || len(h.spawned) != 0 {
+	if code := h.run("start"); code != 1 || !strings.Contains(h.errOut.String(), "tg-mcp setup") || len(h.spawned) != 0 {
 		t.Fatalf("start before setup: %d %q", code, h.errOut.String())
 	}
 	h.configure(t)
@@ -161,7 +161,7 @@ func TestCLIStartStopRestart(t *testing.T) {
 	h.running = false
 	h.cli.Command = h.runner.run // the service never comes up
 	h.cli.StartTimeout = 20 * time.Millisecond
-	if code := h.run("start"); code != 1 || !strings.Contains(h.errOut.String(), "telegram-mcp logs") {
+	if code := h.run("start"); code != 1 || !strings.Contains(h.errOut.String(), "tg-mcp logs") {
 		t.Fatalf("a bridge that never answers must fail with a hint: %d %q", code, h.errOut.String())
 	}
 }
@@ -317,7 +317,7 @@ func TestCLILogin(t *testing.T) {
 	}
 
 	h.running = true
-	if code := h.run("login", "--json"); code != 1 || !strings.Contains(h.errOut.String(), "telegram-mcp stop") {
+	if code := h.run("login", "--json"); code != 1 || !strings.Contains(h.errOut.String(), "tg-mcp stop") {
 		t.Fatalf("login while the bridge runs must be refused: %d %q", code, h.errOut.String())
 	}
 	unconfigured := newCLIHarness(t)
@@ -339,7 +339,7 @@ func TestCLISetup(t *testing.T) {
 	if !hasSession(h.cli.DataDir) || !AutostartEnabled(context.Background(), h.cli.Service, h.runner.run) || !h.running {
 		t.Fatal("setup did not log in, enable autostart and start")
 	}
-	for _, want := range []string{"my.telegram.org", "API development tools", "pi install npm:pi-telegram"} {
+	for _, want := range []string{"my.telegram.org", "API development tools", "pi install npm:@gybra/pi-tg"} {
 		if !strings.Contains(h.out.String(), want) {
 			t.Errorf("setup output lacks %q", want)
 		}

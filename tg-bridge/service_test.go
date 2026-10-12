@@ -26,7 +26,7 @@ func (c *commandLog) run(_ context.Context, name string, args ...string) error {
 func serviceConfig(t *testing.T, platform string) ServiceConfig {
 	t.Helper()
 	home := t.TempDir()
-	return ServiceConfig{Platform: platform, BinaryPath: filepath.Join(home, `Apps & "Tools" 100%`, "telegram-mcp$1"), Home: home, ConfigHome: filepath.Join(home, ".config"), UID: "501", TempDir: t.TempDir()}
+	return ServiceConfig{Platform: platform, BinaryPath: filepath.Join(home, `Apps & "Tools" 100%`, "tg-mcp$1"), Home: home, ConfigHome: filepath.Join(home, ".config"), UID: "501", TempDir: t.TempDir()}
 }
 
 func TestServiceLaunchAgent(t *testing.T) {
@@ -43,7 +43,7 @@ func TestServiceLaunchAgent(t *testing.T) {
 	}
 	text := string(plist)
 	for _, want := range []string{
-		"<string>io.github.gybra.telegram-mcp</string>",
+		"<string>io.github.gybra.tg-mcp</string>",
 		"<string>" + xmlEscape(cfg.BinaryPath) + "</string>", "<string>bridge</string>",
 		"<key>RunAtLoad</key>\n\t<true/>", "<key>SuccessfulExit</key>\n\t\t<false/>",
 		"<key>ThrottleInterval</key>\n\t<integer>30</integer>", "<key>Umask</key>\n\t<integer>63</integer>",
@@ -57,7 +57,7 @@ func TestServiceLaunchAgent(t *testing.T) {
 	if err := EnableAutostart(context.Background(), cfg, runner.run); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(cfg.Home, "Library", "LaunchAgents", "io.github.gybra.telegram-mcp.plist")
+	path := filepath.Join(cfg.Home, "Library", "LaunchAgents", "io.github.gybra.tg-mcp.plist")
 	if data, err := os.ReadFile(path); err != nil || string(data) != text {
 		t.Fatalf("plist not written to %s: %v", path, err)
 	}
@@ -73,14 +73,14 @@ func TestServiceLaunchAgent(t *testing.T) {
 		t.Fatal("autostart not reported as enabled")
 	}
 	runner.calls = nil
-	if err := StartService(context.Background(), cfg, runner.run); err != nil || strings.Join(runner.calls[0], " ") != "launchctl kickstart gui/501/io.github.gybra.telegram-mcp" {
+	if err := StartService(context.Background(), cfg, runner.run); err != nil || strings.Join(runner.calls[0], " ") != "launchctl kickstart gui/501/io.github.gybra.tg-mcp" {
 		t.Fatalf("start: %v %v", err, runner.calls)
 	}
 	runner.calls = nil
 	if err := DisableAutostart(context.Background(), cfg, runner.run); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Join(runner.calls[0], " ") != "launchctl bootout gui/501/io.github.gybra.telegram-mcp" {
+	if strings.Join(runner.calls[0], " ") != "launchctl bootout gui/501/io.github.gybra.tg-mcp" {
 		t.Fatalf("disable ran %v", runner.calls)
 	}
 	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
@@ -97,7 +97,7 @@ func TestServiceSystemdUser(t *testing.T) {
 	text := string(unit)
 	// Only Windows test hosts produce backslashes in the path; systemd needs them doubled.
 	sep := strings.ReplaceAll(string(filepath.Separator), `\`, `\\`)
-	wantExec := `ExecStart="` + strings.ReplaceAll(cfg.Home, `\`, `\\`) + sep + `Apps & \"Tools\" 100%%` + sep + `telegram-mcp$$1" bridge`
+	wantExec := `ExecStart="` + strings.ReplaceAll(cfg.Home, `\`, `\\`) + sep + `Apps & \"Tools\" 100%%` + sep + `tg-mcp$$1" bridge`
 	for _, want := range []string{serviceMarker, wantExec, "Restart=on-failure", "RestartSec=30", "StartLimitBurst=5", "UMask=0077", "WantedBy=default.target"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("unit lacks %q:\n%s", want, text)
@@ -107,7 +107,7 @@ func TestServiceSystemdUser(t *testing.T) {
 	if err := EnableAutostart(context.Background(), cfg, runner.run); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(cfg.ConfigHome, "systemd", "user", "telegram-mcp.service")
+	path := filepath.Join(cfg.ConfigHome, "systemd", "user", "tg-mcp.service")
 	if _, err := os.Stat(path); err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +115,7 @@ func TestServiceSystemdUser(t *testing.T) {
 	for _, c := range runner.calls {
 		got = append(got, strings.Join(c, " "))
 	}
-	if strings.Join(got, "; ") != "systemctl --user daemon-reload; systemctl --user enable --now telegram-mcp.service" {
+	if strings.Join(got, "; ") != "systemctl --user daemon-reload; systemctl --user enable --now tg-mcp.service" {
 		t.Fatalf("enable ran %v", got)
 	}
 	for _, c := range runner.calls {
@@ -125,14 +125,14 @@ func TestServiceSystemdUser(t *testing.T) {
 	}
 
 	runner = &commandLog{fail: map[string]error{"systemctl --user": errors.New("Failed to connect to bus")}}
-	if err := EnableAutostart(context.Background(), cfg, runner.run); err == nil || !strings.Contains(err.Error(), "telegram-mcp start") {
+	if err := EnableAutostart(context.Background(), cfg, runner.run); err == nil || !strings.Contains(err.Error(), "tg-mcp start") {
 		t.Fatalf("missing systemd must point to manual start: %v", err)
 	}
 }
 
 func TestServiceWindowsTask(t *testing.T) {
 	cfg := serviceConfig(t, "windows")
-	cfg.BinaryPath = `C:\Users\Ada Lovelace\AppData\Local\pi-telegram\telegram-mcp & co.exe`
+	cfg.BinaryPath = `C:\Users\Ada Lovelace\AppData\Local\pi-tg\tg-mcp & co.exe`
 	task, err := GenerateService(cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -166,7 +166,7 @@ func TestServiceWindowsTask(t *testing.T) {
 	if err := EnableAutostart(context.Background(), cfg, capture); err != nil {
 		t.Fatal(err)
 	}
-	if c := runner.calls[0]; c[0] != "schtasks" || c[1] != "/Create" || c[3] != "telegram-mcp" || c[4] != "/XML" || c[6] != "/F" {
+	if c := runner.calls[0]; c[0] != "schtasks" || c[1] != "/Create" || c[3] != "tg-mcp" || c[4] != "/XML" || c[6] != "/F" {
 		t.Fatalf("enable ran %v", c)
 	}
 	if len(imported) < 4 || imported[0] != 0xFF || imported[1] != 0xFE || imported[2] != '<' || imported[3] != 0 {
@@ -177,7 +177,7 @@ func TestServiceWindowsTask(t *testing.T) {
 	}
 	runner.calls = nil
 	DisableAutostart(context.Background(), cfg, runner.run)
-	if strings.Join(runner.calls[len(runner.calls)-1], " ") != "schtasks /Delete /TN telegram-mcp /F" {
+	if strings.Join(runner.calls[len(runner.calls)-1], " ") != "schtasks /Delete /TN tg-mcp /F" {
 		t.Fatalf("disable ran %v", runner.calls)
 	}
 }
@@ -221,7 +221,7 @@ func TestServiceIdempotent(t *testing.T) {
 	if _, err := GenerateService(ServiceConfig{Platform: "plan9", BinaryPath: "/x"}); err == nil {
 		t.Fatal("unsupported platform accepted")
 	}
-	if _, err := GenerateService(ServiceConfig{Platform: "linux", BinaryPath: "relative/telegram-mcp"}); err == nil {
+	if _, err := GenerateService(ServiceConfig{Platform: "linux", BinaryPath: "relative/tg-mcp"}); err == nil {
 		t.Fatal("relative binary path accepted")
 	}
 }

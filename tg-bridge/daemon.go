@@ -17,7 +17,7 @@ const (
 	maxLogBytes = 5 * 1024 * 1024
 )
 
-var errNotSetUp = errors.New("telegram-mcp is not set up: run telegram-mcp setup (in Pi, /telegram-setup)")
+var errNotSetUp = errors.New("tg-mcp is not set up: run tg-mcp setup (in Pi, /telegram-setup)")
 
 // runBridge runs the bridge until ctx ends or a client asks it to stop. Holding
 // the loopback port makes it the only bridge for this user. ready, if set, is

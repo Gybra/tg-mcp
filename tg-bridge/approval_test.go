@@ -411,7 +411,7 @@ func TestProtocolVector(t *testing.T) {
 	proof := signView(t, h.key, view)
 
 	got := approvalFixture{
-		Description:  "telegram-mcp approval v1 vector. RFC 8032 test-1 key; fictional account and recipient. Never a live key.",
+		Description:  "tg-mcp approval v1 vector. RFC 8032 test-1 key; fictional account and recipient. Never a live key.",
 		Now:          h.clock().Unix(),
 		PublicKeyB64: h.lease.PublicKeyB64,
 		ApproverID:   view.ApproverID,
@@ -445,7 +445,7 @@ func TestProtocolVector(t *testing.T) {
 	challenge, _ := base64.StdEncoding.DecodeString(view.ChallengeB64)
 	payloadSum := sha256.Sum256(payload)
 	keySum := sha256.Sum256(h.key.Public().(ed25519.PublicKey))
-	wantChallenge := append([]byte("telegram-mcp/approval/v1\x00"), sequential[16:48]...)
+	wantChallenge := append([]byte("tg-mcp/approval/v1\x00"), sequential[16:48]...)
 	wantChallenge = append(append(wantChallenge, payloadSum[:]...), keySum[:]...)
 	if !bytes.Equal(challenge, wantChallenge) {
 		t.Fatal("challenge framing differs from the documented construction")

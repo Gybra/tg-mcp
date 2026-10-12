@@ -202,7 +202,7 @@ func (r *Runtime) endSession() {
 	r.mu.Lock()
 	r.state = "action_required"
 	r.mu.Unlock()
-	r.logger.Warn("Telegram ended this session (it may have been terminated from another device); log in again with telegram-mcp setup or /telegram-setup")
+	r.logger.Warn("Telegram ended this session (it may have been terminated from another device); log in again with tg-mcp setup or /telegram-setup")
 }
 
 func (r *Runtime) onConnectionState(state telegram.ConnectionState) {

@@ -21,7 +21,7 @@ import (
 // operation that an explicitly enrolled approver signed after reviewing its
 // exact frozen content. Grants live in memory, expire and are single use.
 const (
-	approvalDomain   = "telegram-mcp/approval/v1"
+	approvalDomain   = "tg-mcp/approval/v1"
 	approvalLifetime = 120 * time.Second
 	maxPendingDrafts = 32
 	maxMessageRunes  = 4096 // Telegram's message length limit, in Unicode code points

@@ -4,7 +4,7 @@ Thanks for helping. Bug reports from every platform are welcome, since none is y
 
 ## Reporting a problem
 
-Use the issue form. It asks for your OS and architecture, the output of `telegram-mcp version`, whether you use Pi, the steps to reproduce, and what you expected and saw. Add the relevant lines of `telegram-mcp logs`, and remove anything personal first. Never post your session file, API credentials, API token, QR codes, login codes, phone numbers or message contents.
+Use the issue form. It asks for your OS and architecture, the output of `tg-mcp version`, whether you use Pi, the steps to reproduce, and what you expected and saw. Add the relevant lines of `tg-mcp logs`, and remove anything personal first. Never post your session file, API credentials, API token, QR codes, login codes, phone numbers or message contents.
 
 Security problems go through private reporting; see [SECURITY.md](SECURITY.md).
 
@@ -13,7 +13,7 @@ Security problems go through private reporting; see [SECURITY.md](SECURITY.md).
 You need Go 1.27 or later. No C compiler is needed.
 
 ```sh
-cd telegram-bridge
+cd tg-bridge
 gofmt -l .                 # must print nothing
 go vet ./...
 go test -race ./...

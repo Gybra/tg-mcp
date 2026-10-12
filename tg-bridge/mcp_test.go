@@ -19,8 +19,8 @@ import (
 
 // TestMain lets the test binary act as the MCP stdio server for TestStdioClean.
 func TestMain(m *testing.M) {
-	if url := os.Getenv("TELEGRAM_MCP_TEST_BRIDGE"); url != "" {
-		token, _ := hex.DecodeString(os.Getenv("TELEGRAM_MCP_TEST_TOKEN"))
+	if url := os.Getenv("TG_MCP_TEST_BRIDGE"); url != "" {
+		token, _ := hex.DecodeString(os.Getenv("TG_MCP_TEST_TOKEN"))
 		client := NewBridgeClient(testAddress, token)
 		client.baseURL = url
 		if err := RunMCP(context.Background(), client, os.TempDir()); err != nil {
@@ -272,7 +272,7 @@ func TestMCPSendFileSchema(t *testing.T) {
 func TestStdioClean(t *testing.T) {
 	m := newMCPTest(t)
 	cmd := exec.Command(os.Args[0], "-test.run=^$")
-	cmd.Env = append(os.Environ(), "TELEGRAM_MCP_TEST_BRIDGE="+m.server.URL, "TELEGRAM_MCP_TEST_TOKEN="+m.token)
+	cmd.Env = append(os.Environ(), "TG_MCP_TEST_BRIDGE="+m.server.URL, "TG_MCP_TEST_TOKEN="+m.token)
 	var stderr syncBuffer // written by the process's stderr copier while the test reads it
 	cmd.Stderr = &stderr
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)

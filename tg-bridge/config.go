@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	appName        = "telegram-mcp"
+	appName        = "tg-mcp"
 	tokenFile      = "api-token"
 	approverFile   = "approver.json"
 	configFile     = "config.json"
@@ -206,7 +206,7 @@ func LoadApprover(dataDir string) (ApproverLease, error) {
 }
 
 // PairApprover trusts publicKey to approve sends, replacing any earlier pairing.
-// The Pi extension calls it through `telegram-mcp pair-pi` after the user confirms
+// The Pi extension calls it through `tg-mcp pair-pi` after the user confirms
 // in Pi. Any process running as the same user could write this file too, which
 // is why the threat model excludes such processes.
 func PairApprover(dataDir string, publicKey []byte) error {

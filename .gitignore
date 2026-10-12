@@ -12,6 +12,6 @@ downloads/
 .env.*
 
 # Build output
-/telegram-bridge/telegram-mcp
-/telegram-bridge/telegram-mcp.exe
+/tg-bridge/tg-mcp
+/tg-bridge/tg-mcp.exe
 /dist/

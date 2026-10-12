@@ -63,7 +63,7 @@ const (
 )
 
 var (
-	errAlreadyLoggedIn = errors.New("this computer is already logged in to Telegram; to use another account, log out first with telegram-mcp logout")
+	errAlreadyLoggedIn = errors.New("this computer is already logged in to Telegram; to use another account, log out first with tg-mcp logout")
 	phoneSeparators    = strings.NewReplacer(" ", "", "-", "", "(", "", ")", "", ".", "")
 	normalizedPhone    = regexp.MustCompile(`^\+[1-9][0-9]{6,14}$`)
 	loginCodePattern   = regexp.MustCompile(`^[0-9A-Za-z-]{1,20}$`)
@@ -272,7 +272,7 @@ func describeCode(t tg.AuthSentCodeTypeClass) (string, int) {
 }
 
 func deviceConfig() telegram.DeviceConfig {
-	return telegram.DeviceConfig{DeviceModel: "telegram-mcp", SystemVersion: runtime.GOOS, AppVersion: version}
+	return telegram.DeviceConfig{DeviceModel: "tg-mcp", SystemVersion: runtime.GOOS, AppVersion: version}
 }
 
 // loginAccount logs this computer in as a new Telegram session. It holds the
@@ -285,7 +285,7 @@ func loginAccount(ctx context.Context, dataDir, method string, out func(LoginEve
 	}
 	listener, err := ListenLoopback(app.Address())
 	if err != nil {
-		return errors.New("the bridge is running; stop it first with telegram-mcp stop")
+		return errors.New("the bridge is running; stop it first with tg-mcp stop")
 	}
 	defer listener.Close()
 	if hasSession(dataDir) {
@@ -391,7 +391,7 @@ func logoutAccount(ctx context.Context, dataDir string, logger *slog.Logger) err
 	}
 	listener, err := ListenLoopback(app.Address())
 	if err != nil {
-		return errors.New("the bridge is running; stop it first with telegram-mcp stop")
+		return errors.New("the bridge is running; stop it first with tg-mcp stop")
 	}
 	defer listener.Close()
 	err = withSession(ctx, app, dataDir, logger, func(ctx context.Context, client *telegram.Client) error {

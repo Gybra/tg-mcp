@@ -1,12 +1,12 @@
 # Approval protocol v1
 
-Every outgoing Telegram operation (text, file or voice message) is sent only after a human approves that exact operation. The bridge enforces this: it refuses to send without a valid proof, whichever client calls it. This document describes the wire format shared by the bridge and an approver such as the [`pi-telegram`](https://github.com/Gybra/pi-telegram) Pi extension.
+Every outgoing Telegram operation (text, file or voice message) is sent only after a human approves that exact operation. The bridge enforces this: it refuses to send without a valid proof, whichever client calls it. This document describes the wire format shared by the bridge and an approver such as the [`pi-tg`](https://github.com/Gybra/pi-tg) Pi extension.
 
 ## Roles
 
 - **Bridge**: owns the Telegram session. It validates and freezes each proposed operation, and verifies the approval before sending.
 - **Approver**: an interactive component holding an Ed25519 key pair for one session. It shows the user the frozen operation and signs it only after a direct confirmation.
-- **Enrollment**: after the user agrees in Pi, the extension passes its public key to `telegram-mcp pair-pi` on standard input. The bridge stores only the public key, replacing any earlier one. The pairing has no expiry: the private key lives only in the approver process, which revokes the pairing when it exits. After a crash the stored public key is useless, and the next pairing replaces it. There is no API route to enroll a key, so the API bearer token cannot create or replace the approver. The extension also blocks the model's file and shell tools from running `pair-pi` or touching the bridge's data.
+- **Enrollment**: after the user agrees in Pi, the extension passes its public key to `tg-mcp pair-pi` on standard input. The bridge stores only the public key, replacing any earlier one. The pairing has no expiry: the private key lives only in the approver process, which revokes the pairing when it exits. After a crash the stored public key is useless, and the next pairing replaces it. There is no API route to enroll a key, so the API bearer token cannot create or replace the approver. The extension also blocks the model's file and shell tools from running `pair-pi` or touching the bridge's data.
 
 ## Flow
 
@@ -53,7 +53,7 @@ The approver must parse and display the payload bytes it received. It must not r
 ## Challenge and signature
 
 ```
-challenge = ASCII("telegram-mcp/approval/v1") || 0x00
+challenge = ASCII("tg-mcp/approval/v1") || 0x00
          || nonce            (32 random bytes)
          || SHA-256(payload)  (32 bytes)
          || SHA-256(approver public key, raw 32 bytes)
@@ -72,7 +72,7 @@ challenge = ASCII("telegram-mcp/approval/v1") || 0x00
 - Reply targets, forum topics and formatting entities are not part of version 1. The bridge refuses to send to forum groups rather than post in a topic the user did not review. Supporting them requires a new payload version.
 - Drafts are kept in memory only.
 
-The test vector in [`telegram-bridge/testdata/approval-v1.json`](../telegram-bridge/testdata/approval-v1.json) uses the public RFC 8032 test key and fictional account and peer IDs. Both implementations must accept it and reject any modified byte.
+The test vector in [`tg-bridge/testdata/approval-v1.json`](../tg-bridge/testdata/approval-v1.json) uses the public RFC 8032 test key and fictional account and peer IDs. Both implementations must accept it and reject any modified byte.
 
 ## Limits
 
