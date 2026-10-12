@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"os"
 	"regexp"
-	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -90,7 +89,7 @@ func NewRuntime(cfg RuntimeConfig, store *Store) *Runtime {
 		SessionStorage:    sessionFile{dir: cfg.DataDir},
 		UpdateHandler:     r.manager,
 		Logger:            gotdLogger,
-		Device:            telegram.DeviceConfig{DeviceModel: "telegram-mcp", SystemVersion: runtime.GOOS, AppVersion: version},
+		Device:            deviceConfig(),
 		OnConnectionState: r.onConnectionState,
 	})
 	r.api = r.client.API()
