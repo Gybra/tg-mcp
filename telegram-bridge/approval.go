@@ -45,6 +45,8 @@ var (
 	ErrClosed          = errors.New("offline")
 	ErrRateLimited     = errors.New("rate_limited")
 	ErrNotFound        = errors.New("not_found")
+	// ErrSendFailed means the message was definitely not sent, for example because Telegram refused it.
+	ErrSendFailed = errors.New("send_failed")
 )
 
 // SendInput is the outgoing operation exactly as a client submitted it.
