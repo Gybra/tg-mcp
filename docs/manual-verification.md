@@ -48,3 +48,7 @@ Then in Pi, with the extension loaded (`pi -e /path/to/pi-telegram`):
 | `telegram-mcp uninstall` removes autostart and keeps the data; `--logout` ends the session | | | |
 
 Mark a platform as tested in the README only after it has been checked with a real account, and list there what was checked.
+
+## Results
+
+**2026-10-12, macOS 26 on Apple Silicon, telegram-mcp 0.1.0-dev, Pi 1.1.0:** setup from Pi with new API credentials and QR login; chats, history from before the login, paging without repeats, search; approved text, file and voice messages to Saved Messages arrived as reviewed, the voice message as a voice note; a declined send sent nothing; a received voice message downloaded under `downloads/`; the bridge restarted after `kill -9`, stayed stopped after `stop`, recovered after a minute without network and caught up; ending the session under Settings › Devices gave `action_required` without reconnect attempts, and `/telegram-setup` logged in again; whatsapp-mcp ran at the same time. Not checked yet: phone-number login, two-step verification, autostart after a reboot, uninstall.

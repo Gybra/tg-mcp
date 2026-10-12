@@ -10,7 +10,7 @@ telegram-mcp is a small program, the *bridge*, that logs in to your personal Tel
 
 | Platform | Status |
 |---|---|
-| macOS (Apple Silicon) | Automated tests pass; checks with a real account pending. |
+| macOS (Apple Silicon) | **Tested** with a real account: setup from Pi (API credentials, QR login), reading chats and history from before the login, paging, search, approved text, file and voice messages to Saved Messages, a declined send, voice message download, crash restart, stop, network loss and recovery, a session ended from another device and the new login, running next to whatsapp-mcp. Not yet checked: phone-number login, autostart after a reboot, uninstall. |
 | macOS (Intel) | Developed for it, not tested yet. |
 | Linux (x86-64, ARM64) | Developed for it, not tested yet. |
 | Windows (x86-64) | **Experimental.** Developed for it, not tested yet. |
