@@ -15,8 +15,19 @@ import (
 
 type fakeConsole struct {
 	interactive bool
-	answers     []bool // answers to successive Confirm calls; missing answers are "no"
+	answers     []bool   // answers to successive Confirm calls; missing answers are "no"
+	inputs      []string // answers to successive Prompt calls; missing answers are empty
 	prompts     []string
+}
+
+func (c *fakeConsole) Prompt(question string, _ bool) (string, error) {
+	c.prompts = append(c.prompts, question)
+	if len(c.inputs) == 0 {
+		return "", nil
+	}
+	input := c.inputs[0]
+	c.inputs = c.inputs[1:]
+	return input, nil
 }
 
 func (c *fakeConsole) IsInteractive() bool { return c.interactive }

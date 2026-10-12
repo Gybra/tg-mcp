@@ -43,6 +43,7 @@ var (
 type TrustedConsole interface {
 	IsInteractive() bool
 	Confirm(question string) (bool, error)
+	Prompt(question string, secret bool) (string, error) // secret input is not echoed
 }
 
 // ResolveDataDir returns the per-user directory holding the session, cache and credentials.
@@ -358,6 +359,16 @@ func (c *terminalConsole) Confirm(question string) (bool, error) {
 	fmt.Printf("%s Type \"yes\" to continue: ", question)
 	answer, err := c.readLine()
 	return answer == "yes", err
+}
+
+func (c *terminalConsole) Prompt(question string, secret bool) (string, error) {
+	fmt.Printf("%s ", question)
+	if !secret {
+		return c.readLine()
+	}
+	data, err := term.ReadPassword(int(os.Stdin.Fd()))
+	fmt.Println()
+	return strings.TrimSpace(string(data)), err
 }
 
 func (c *terminalConsole) readLine() (string, error) {
