@@ -148,7 +148,7 @@ const textInput = `{"kind":"text","recipient":"user:1000002","message":"hello","
 
 var allRoutes = [][2]string{
 	{"GET", "/api/status"}, {"POST", "/api/drafts"}, {"GET", "/api/drafts/x/preview"}, {"DELETE", "/api/drafts/x"},
-	{"POST", "/api/send"}, {"DELETE", "/api/approver"}, {"POST", "/api/read/list_chats"}, {"POST", "/api/download"},
+	{"POST", "/api/send"}, {"DELETE", "/api/approver"}, {"POST", "/api/read/list_chats"}, {"POST", "/api/download"}, {"GET", "/api/events"},
 	{"GET", "/api/unknown"}, {"GET", "/"},
 }
 

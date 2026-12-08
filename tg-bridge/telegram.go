@@ -39,6 +39,7 @@ type RuntimeConfig struct {
 	DataDir string
 	App     AppConfig
 	Logger  *slog.Logger
+	Events  *EventHub // announces new messages and state changes; nil announces nothing
 }
 
 // Runtime owns the Telegram session. It keeps the cache up to date from
@@ -67,6 +68,7 @@ func newRuntime(cfg RuntimeConfig, store *Store) *Runtime {
 	if logger == nil {
 		logger = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))
 	}
+	cfg.Events.Publish(StateEvent{Type: "state", State: "offline"})
 	return &Runtime{cfg: cfg, store: store, logger: logger, sleep: sleepContext, state: "offline"}
 }
 
@@ -190,8 +192,17 @@ func (r *Runtime) setState(state string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.state != "action_required" {
-		r.state = state
+		r.updateState(state)
 	}
+}
+
+// updateState records and announces a state change. The caller holds r.mu, which keeps announcements in order.
+func (r *Runtime) updateState(state string) {
+	if r.state == state {
+		return
+	}
+	r.state = state
+	r.cfg.Events.Publish(StateEvent{Type: "state", State: state, Connected: state == "online"})
 }
 
 func (r *Runtime) markOnline() {
@@ -200,7 +211,7 @@ func (r *Runtime) markOnline() {
 
 func (r *Runtime) endSession() {
 	r.mu.Lock()
-	r.state = "action_required"
+	r.updateState("action_required")
 	r.mu.Unlock()
 	r.logger.Warn("Telegram ended this session (it may have been terminated from another device); log in again with tg-mcp setup or /telegram-setup")
 }
@@ -226,11 +237,11 @@ func (r *Runtime) setSyncComplete(done bool) {
 
 func (r *Runtime) handleUpdates(d tg.UpdateDispatcher) {
 	d.OnNewMessage(func(ctx context.Context, e tg.Entities, u *tg.UpdateNewMessage) error {
-		r.onMessage(ctx, e, u.Message)
+		r.onNewMessage(ctx, e, u.Message)
 		return nil
 	})
 	d.OnNewChannelMessage(func(ctx context.Context, e tg.Entities, u *tg.UpdateNewChannelMessage) error {
-		r.onMessage(ctx, e, u.Message)
+		r.onNewMessage(ctx, e, u.Message)
 		return nil
 	})
 	d.OnEditMessage(func(ctx context.Context, e tg.Entities, u *tg.UpdateEditMessage) error {
@@ -252,19 +263,27 @@ func (r *Runtime) handleUpdates(d tg.UpdateDispatcher) {
 }
 
 // onMessage caches a new or edited message and the peers that came with it. Content is never logged.
-func (r *Runtime) onMessage(ctx context.Context, e tg.Entities, msg tg.MessageClass) {
+func (r *Runtime) onMessage(ctx context.Context, e tg.Entities, msg tg.MessageClass) (CachedMessage, bool) {
 	if err := r.store.UpsertPeers(ctx, peersFromEntities(e)); err != nil {
 		r.logger.Warn("could not store contacts")
 	}
 	m, ok := cachedMessage(msg, r.AccountID())
 	if !ok {
-		return
+		return CachedMessage{}, false
 	}
 	if err := r.store.UpsertMessages(ctx, []CachedMessage{m}); err != nil {
 		r.logger.Warn("could not store a message")
 	}
 	if err := r.store.TouchChat(ctx, m.ChatID, m.Date); err != nil {
 		r.logger.Warn("could not store a chat")
+	}
+	return m, true
+}
+
+// onNewMessage caches a new message and announces it; edits are cached by onMessage only.
+func (r *Runtime) onNewMessage(ctx context.Context, e tg.Entities, msg tg.MessageClass) {
+	if m, ok := r.onMessage(ctx, e, msg); ok {
+		r.cfg.Events.Publish(MessageEvent{Type: "message", ChatID: m.ChatID, MessageID: m.MessageID, Date: m.Date, Outgoing: m.Outgoing})
 	}
 }
 
