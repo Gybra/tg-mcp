@@ -33,6 +33,7 @@ If you try it, please [open an issue](https://github.com/Gybra/tg-mcp/issues/new
 - **Read:** search people, list chats (private chats, Saved Messages, groups, supergroups and channels), list and search messages with filters and pages, get the messages around a message, find the groups you share with someone, and download received photos and files, including voice messages, to a private folder.
 - **Send:** text messages, files and voice messages, each only after a human approves that exact message.
 - **Run in the background:** optionally start at login, reconnect after network outages, catch up on missed updates and stop cleanly.
+- **Announce new messages:** local clients can follow new messages and connection changes on the local API, without polling. Events carry identifiers only, never message text. See [docs/events-protocol-v1.md](docs/events-protocol-v1.md).
 
 No agent can send on its own: the bridge refuses any message without a valid approval, whichever program asks.
 
