@@ -52,18 +52,23 @@ func runBridge(ctx context.Context, dataDir string, stderr io.Writer, ready func
 		return err
 	}
 	defer store.Close()
-	runtime := NewRuntime(RuntimeConfig{DataDir: dataDir, App: app, Logger: logger}, store)
+	events := NewEventHub()
+	runtime := NewRuntime(RuntimeConfig{DataDir: dataDir, App: app, Logger: logger, Events: events}, store)
 	approvals := NewApprovalManager(time.Now, rand.Reader, func() (ApproverLease, error) { return LoadApprover(dataDir) })
 	defer approvals.Close()
 
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
+	// Ending the event streams lets the HTTP server shut down without waiting for them.
+	closeEvents := context.AfterFunc(ctx, events.Close)
+	defer closeEvents()
 	handler := NewAPI(APIConfig{
 		Address:        app.Address(),
 		Token:          token,
 		RevokeApprover: func() error { return RevokeApprover(dataDir) },
 		Status:         runtime.Status,
 		Shutdown:       stop,
+		Events:         events,
 	}, approvals, func(ctx context.Context, in SendInput) (FrozenDraft, error) {
 		return FreezeSend(ctx, dataDir, in, runtime.ResolveRecipient)
 	}, runtime, runtime)
