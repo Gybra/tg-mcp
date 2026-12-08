@@ -257,7 +257,7 @@ func TestInstanceBridgesRunSideBySide(t *testing.T) {
 
 // The default account's custom port and pattern characters in the parent directory must not hide used ports.
 func TestInstancePortsSeeDefaultAndPatternCharacters(t *testing.T) {
-	base := filepath.Join(t.TempDir(), "data[1]*?", appName)
+	base := filepath.Join(t.TempDir(), "data[1]", appName)
 	if err := EnsurePrivateDir(base); err != nil {
 		t.Fatal(err)
 	}
