@@ -96,7 +96,15 @@ tg-mcp login [--method qr|phone]
 tg-mcp logout              End this computer's Telegram session
 tg-mcp uninstall [--purge] [--logout]
 tg-mcp mcp                 MCP server over stdio, for MCP clients
+
+Any command: tg-mcp --instance NAME <command>, for another account
 ```
+
+## Several Telegram accounts
+
+Each Telegram account needs its own bridge. Put `--instance NAME` before any command to use another account, for example `tg-mcp --instance work setup`. The name uses lowercase letters, digits and hyphens. Without the flag, tg-mcp uses the default account, exactly as before.
+
+Each instance has its own data directory next to the default one (`tg-mcp-work`), with its own API credentials and session, its own autostart service and its own local port. When its credentials are stored, an instance takes the first free port from 8200 to 8299 and records it as `api_port` in its `config.json`. `status --json` shows it. An MCP client runs `tg-mcp --instance work mcp`.
 
 ## Autostart
 
@@ -105,6 +113,8 @@ Autostart is optional and off unless you turn it on. It uses your system's per-u
 - **macOS:** a LaunchAgent in `~/Library/LaunchAgents/io.github.gybra.tg-mcp.plist`.
 - **Linux:** a systemd user unit, `~/.config/systemd/user/tg-mcp.service`. It runs while you are logged in. To keep it running after you log out, enable lingering yourself with `loginctl enable-linger`. Without systemd, run `tg-mcp start` after logging in.
 - **Windows:** a Task Scheduler task named `tg-mcp` that starts at logon.
+
+An instance's service has the instance name appended: `io.github.gybra.tg-mcp.work`, `tg-mcp-work.service`, `tg-mcp-work`.
 
 After a crash the service manager restarts the bridge, with a delay to avoid restart loops. `tg-mcp stop` stops it until the next login or `start`. `tg-mcp autostart disable` removes the service.
 
