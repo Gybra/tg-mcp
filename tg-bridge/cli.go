@@ -144,6 +144,11 @@ func (c *CLI) shutdown(ctx context.Context) error {
 	return client.Shutdown(ctx)
 }
 
+// notSetUp names the setup command of the selected instance.
+func (c *CLI) notSetUp() error {
+	return fmt.Errorf("%w: run %s (in Pi, /telegram-setup)", errNotSetUp, c.Instance.Command("setup"))
+}
+
 // withLogger runs f with the bridge's private log, so a login run by hand logs where the bridge does.
 func withLogger(dataDir string, f func(*slog.Logger) error) error {
 	logFile, err := openLogFile(dataDir)
@@ -331,7 +336,7 @@ func (c *CLI) dispatch(ctx context.Context, args []string) error {
 func (c *CLI) mcp(ctx context.Context) error {
 	token, err := LoadToken(c.DataDir)
 	if err != nil {
-		return errNotSetUp
+		return c.notSetUp()
 	}
 	// The model is told to copy files to send into the outbox, so it must exist.
 	if err := EnsurePrivateDir(filepath.Join(c.DataDir, outboxName)); err != nil {
@@ -353,7 +358,7 @@ func (c *CLI) start(ctx context.Context) error {
 		return nil
 	}
 	if _, err := LoadAppConfig(c.DataDir); err != nil {
-		return errNotSetUp
+		return c.notSetUp()
 	}
 	if _, err := LoadOrCreateToken(c.DataDir, rand.Reader); err != nil {
 		return err
@@ -368,7 +373,7 @@ func (c *CLI) start(ctx context.Context) error {
 		return err
 	}
 	if !c.waitFor(ctx, true) {
-		return errors.New("the bridge did not start; see tg-mcp logs")
+		return errors.New("the bridge did not start; see " + c.Instance.Command("logs"))
 	}
 	fmt.Fprintln(c.Stdout, "The bridge is running.")
 	return nil
@@ -383,7 +388,7 @@ func (c *CLI) stop(ctx context.Context) error {
 		return err
 	}
 	if !c.waitFor(ctx, false) {
-		return errors.New("the bridge did not stop; see tg-mcp logs")
+		return errors.New("the bridge did not stop; see " + c.Instance.Command("logs"))
 	}
 	fmt.Fprintln(c.Stdout, "The bridge stopped.")
 	return nil
@@ -434,14 +439,14 @@ func (c *CLI) printStatus(ctx context.Context, asJSON bool) error {
 	if asJSON {
 		return json.NewEncoder(c.Stdout).Encode(s)
 	}
-	bridge := "not running (start it with tg-mcp start)"
+	bridge := "not running (start it with " + c.Instance.Command("start") + ")"
 	if s.Running {
 		bridge = "running, " + strings.ReplaceAll(s.State, "_", " ")
 	}
-	account := "not logged in (run tg-mcp setup)"
+	account := "not logged in (run " + c.Instance.Command("setup") + ")"
 	switch {
 	case !s.Configured:
-		account = "not set up (run tg-mcp setup)"
+		account = "not set up (run " + c.Instance.Command("setup") + ")"
 	case s.LoggedIn:
 		account = "logged in"
 	}
@@ -479,7 +484,7 @@ func (c *CLI) autostart(ctx context.Context, enable bool) error {
 		if err := DisableAutostart(ctx, c.Service, c.Command); err != nil {
 			return err
 		}
-		fmt.Fprintln(c.Stdout, "Autostart is off and the bridge is stopped. Run tg-mcp start to run it until you log out.")
+		fmt.Fprintln(c.Stdout, "Autostart is off and the bridge is stopped. Run "+c.Instance.Command("start")+" to run it until you log out.")
 		return nil
 	}
 	if _, err := LoadOrCreateToken(c.DataDir, rand.Reader); err != nil {
@@ -502,10 +507,10 @@ func (c *CLI) pairPi() error {
 
 func (c *CLI) login(ctx context.Context, method string, asJSON bool) error {
 	if _, ok := c.running(ctx); ok {
-		return errors.New("the bridge is running; stop it first with tg-mcp stop")
+		return errors.New("the bridge is running; stop it first with " + c.Instance.Command("stop"))
 	}
 	if _, err := LoadAppConfig(c.DataDir); err != nil {
-		return errors.New("store the API credentials first: tg-mcp setup, or tg-mcp set-app")
+		return errors.New("store the API credentials first: " + c.Instance.Command("setup") + ", or " + c.Instance.Command("set-app"))
 	}
 	if asJSON {
 		encoder := json.NewEncoder(c.Stdout)
@@ -604,7 +609,7 @@ func (c *CLI) setup(ctx context.Context) error {
 			return err
 		}
 		if !ok {
-			fmt.Fprintln(c.Stdout, "Not logged in yet: run tg-mcp setup again when you are ready.")
+			fmt.Fprintln(c.Stdout, "Not logged in yet: run "+c.Instance.Command("setup")+" again when you are ready.")
 			return nil
 		}
 		if status.Running { // a bridge without a session holds the port
@@ -697,10 +702,10 @@ func (c *CLI) uninstall(ctx context.Context, purge, logout, yes bool) error {
 		}
 		fmt.Fprintln(c.Stdout, "Local data deleted.")
 	} else {
-		fmt.Fprintln(c.Stdout, "Data kept in "+c.DataDir+" (delete it with tg-mcp uninstall --purge).")
+		fmt.Fprintln(c.Stdout, "Data kept in "+c.DataDir+" (delete it with "+c.Instance.Command("uninstall", "--purge")+").")
 	}
 	if !logout {
-		fmt.Fprintln(c.Stdout, "The Telegram session was not ended: end it in Telegram under Settings › Devices, or with tg-mcp logout.")
+		fmt.Fprintln(c.Stdout, "The Telegram session was not ended: end it in Telegram under Settings › Devices, or with "+c.Instance.Command("logout")+".")
 	}
 	fmt.Fprintln(c.Stdout, "The executable "+c.Executable+" was not removed.")
 	return nil

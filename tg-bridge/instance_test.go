@@ -16,12 +16,12 @@ import (
 )
 
 func TestParseInstance(t *testing.T) {
-	for _, name := range []string{"work", "a", "acme-2", strings.Repeat("x", 32)} {
+	for _, name := range []string{"work", "a", "acme-2", "a-b-c", strings.Repeat("x", 32)} {
 		if i, err := ParseInstance(name); err != nil || i.Name != name {
 			t.Errorf("%q: %v", name, err)
 		}
 	}
-	for _, name := range []string{"", "default", "Work", "-a", "a-", "a_b", "a.b", "../x", "a/b", strings.Repeat("x", 33), "работа"} {
+	for _, name := range []string{"", "default", "Work", "-a", "a-", "a_b", "a.b", "a--b", "../x", "a/b", strings.Repeat("x", 33), "работа"} {
 		if _, err := ParseInstance(name); err == nil {
 			t.Errorf("%q accepted", name)
 		}
@@ -253,4 +253,39 @@ func TestInstanceBridgesRunSideBySide(t *testing.T) {
 	}
 	cli.Run(context.Background(), []string{"--instance", "two", "stop"})
 	<-bridges[1].done
+}
+
+// The default account's custom port and pattern characters in the parent directory must not hide used ports.
+func TestInstancePortsSeeDefaultAndPatternCharacters(t *testing.T) {
+	base := filepath.Join(t.TempDir(), "data[1]*?", appName)
+	if err := EnsurePrivateDir(base); err != nil {
+		t.Fatal(err)
+	}
+	custom := strings.TrimSuffix(testCredentials, "}") + `,"api_port":` + strconv.Itoa(firstInstPort) + `}`
+	if err := writePrivateFile(filepath.Join(base, configFile), []byte(custom), true); err != nil {
+		t.Fatal(err)
+	}
+	one := saveInstance(t, Instance{Name: "one"}.DataDir(base), true)
+	two := saveInstance(t, Instance{Name: "two"}.DataDir(base), true)
+	if one.APIPort == firstInstPort || two.APIPort == firstInstPort || one.APIPort == two.APIPort {
+		t.Fatalf("ports reused: default %d, one %d, two %d", firstInstPort, one.APIPort, two.APIPort)
+	}
+}
+
+func TestCLIHintsNameTheInstance(t *testing.T) {
+	h := newCLIHarness(t)
+	h.run("--instance", "work", "status")
+	if out := h.out.String(); !strings.Contains(out, "tg-mcp --instance work start") || !strings.Contains(out, "tg-mcp --instance work setup") {
+		t.Fatalf("status hints: %q", out)
+	}
+	if code := h.run("--instance", "work", "start"); code != 1 || !strings.Contains(h.errOut.String(), "run tg-mcp --instance work setup") {
+		t.Fatalf("start before setup: %d %q", code, h.errOut.String())
+	}
+	if code := h.run("--instance", "work", "uninstall", "--yes"); code != 0 || !strings.Contains(h.out.String(), "tg-mcp --instance work uninstall --purge") {
+		t.Fatalf("uninstall must point to this instance's purge, not the default one's: %d %q", code, h.out.String())
+	}
+	h.run("uninstall", "--yes")
+	if !strings.Contains(h.out.String(), "(delete it with tg-mcp uninstall --purge)") {
+		t.Fatalf("default hint changed: %q", h.out.String())
+	}
 }

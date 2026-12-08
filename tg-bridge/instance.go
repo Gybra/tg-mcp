@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -22,15 +23,16 @@ const (
 	lastInstPort  = 8299
 )
 
-var instanceName = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$`)
+// Single hyphens only: names appear in XML comments of the macOS service, which cannot contain "--".
+var instanceName = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 // ParseInstance validates a name given with --instance.
 func ParseInstance(name string) (Instance, error) {
 	if name == "default" {
 		return Instance{}, errors.New(`"default" is the instance used without --instance; leave the flag out`)
 	}
-	if !instanceName.MatchString(name) {
-		return Instance{}, errors.New("an instance name has 1-32 lowercase letters, digits or hyphens, and starts and ends with a letter or digit")
+	if len(name) > 32 || !instanceName.MatchString(name) {
+		return Instance{}, errors.New("an instance name has 1-32 lowercase letters and digits, optionally separated by single hyphens")
 	}
 	return Instance{Name: name}, nil
 }
@@ -78,14 +80,19 @@ func allocatePort(dataDir string, record func(port int) error) error {
 	return fmt.Errorf("no free port between %d and %d for this instance", firstInstPort, lastInstPort)
 }
 
-// portRecorded reports whether another instance next to dataDir uses port.
+// portRecorded reports whether another instance next to dataDir, the default one
+// included, uses port. The directory is listed, not globbed, because its path may
+// contain pattern characters.
 func portRecorded(dataDir string, port int) bool {
-	paths, _ := filepath.Glob(filepath.Join(filepath.Dir(dataDir), appName+"-*", configFile))
-	for _, path := range paths {
-		if dir := filepath.Dir(path); dir != dataDir {
-			if app, err := LoadAppConfig(dir); err == nil && app.APIPort == port {
-				return true
-			}
+	parent := filepath.Dir(dataDir)
+	entries, _ := os.ReadDir(parent)
+	for _, entry := range entries {
+		dir := filepath.Join(parent, entry.Name())
+		if (entry.Name() != appName && !strings.HasPrefix(entry.Name(), appName+"-")) || dir == dataDir {
+			continue
+		}
+		if app, err := LoadAppConfig(dir); err == nil && app.APIPort == port {
+			return true
 		}
 	}
 	return false
