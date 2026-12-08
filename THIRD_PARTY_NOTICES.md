@@ -8,7 +8,7 @@ Modules compiled into the bridge (from `go list -deps`, with each license identi
 
 | Module | Version | License |
 |---|---|---|
-| github.com/andybalholm/brotli | v1.2.1 | MIT |
+| github.com/andybalholm/brotli | v1.2.7 | MIT |
 | github.com/cenkalti/backoff/v4 | v4.3.0 | MIT |
 | github.com/cespare/xxhash/v2 | v2.3.0 | MIT |
 | github.com/coder/websocket | v1.8.15 | ISC |
@@ -22,7 +22,7 @@ Modules compiled into the bridge (from `go list -deps`, with each license identi
 | github.com/gotd/log | v0.1.0 | Apache-2.0 |
 | github.com/gotd/neo | v0.1.5 | BSD-3-Clause |
 | github.com/gotd/td | v0.162.0 | MIT |
-| github.com/klauspost/compress | v1.19.1 | BSD-3-Clause, with Apache-2.0 and MIT parts (see its LICENSE) |
+| github.com/klauspost/compress | v1.20.2 | BSD-3-Clause, with Apache-2.0 and MIT parts (see its LICENSE) |
 | github.com/mattn/go-isatty | v0.0.24 | MIT |
 | github.com/modelcontextprotocol/go-sdk | v1.8.0 | Apache-2.0 for new contributions, MIT for earlier ones (see its LICENSE) |
 | github.com/ncruces/go-strftime | v1.0.0 | MIT |
