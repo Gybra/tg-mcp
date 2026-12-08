@@ -37,5 +37,6 @@ The first line always reports the current state. Fields are exactly as listed.
 ## Delivery
 
 - Events are not stored or replayed. A client that was disconnected misses what happened meanwhile and catches up with the read tools after it reconnects.
-- A client that does not read fast enough (64 pending events) is disconnected instead of slowing the bridge down. It reconnects and catches up the same way.
+- The first `state` line is the latest state: no older state follows it.
+- A client that does not read fast enough (64 pending events) is disconnected instead of slowing the bridge down; its pending events are dropped. It reconnects and catches up the same way.
 - When the bridge stops, every stream ends.

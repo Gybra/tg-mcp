@@ -68,6 +68,7 @@ func newRuntime(cfg RuntimeConfig, store *Store) *Runtime {
 	if logger == nil {
 		logger = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))
 	}
+	cfg.Events.Publish(StateEvent{Type: "state", State: "offline"})
 	return &Runtime{cfg: cfg, store: store, logger: logger, sleep: sleepContext, state: "offline"}
 }
 
