@@ -290,7 +290,7 @@ func TestSaveAppCredentials(t *testing.T) {
 	const hash = "0123456789abcdef0123456789abcdef"
 	dir := privateDataDir(t)
 	os.WriteFile(filepath.Join(dir, "config.json"), []byte(`{"api_id":1,"api_hash":"`+strings.Repeat("f", 32)+`","api_port":18081}`), 0o600)
-	if err := SaveAppCredentials(dir, strings.NewReader(`{"api_id":12345,"api_hash":"`+hash+`"}`+"\n")); err != nil {
+	if err := SaveAppCredentials(dir, strings.NewReader(`{"api_id":12345,"api_hash":"`+hash+`"}`+"\n"), false); err != nil {
 		t.Fatalf("SaveAppCredentials: %v", err)
 	}
 	assertPrivate(t, filepath.Join(dir, "config.json"), false)
@@ -304,7 +304,7 @@ func TestSaveAppCredentials(t *testing.T) {
 		"port injected": `{"api_id":12345,"api_hash":"` + hash + `","api_port":9000}`,
 		"huge":          strings.Repeat(" ", 4096) + `{"api_id":12345,"api_hash":"` + hash + `"}`,
 	} {
-		if err := SaveAppCredentials(dir, strings.NewReader(input)); err == nil {
+		if err := SaveAppCredentials(dir, strings.NewReader(input), false); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
 	}

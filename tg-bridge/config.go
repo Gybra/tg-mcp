@@ -310,7 +310,7 @@ func LoadAppConfig(dataDir string) (AppConfig, error) {
 
 // SaveAppCredentials stores the api_id and api_hash read as one JSON object from
 // input, never from command arguments, keeping any custom port.
-func SaveAppCredentials(dataDir string, input io.Reader) error {
+func SaveAppCredentials(dataDir string, input io.Reader, named bool) error {
 	data, err := io.ReadAll(io.LimitReader(input, 1025))
 	if err != nil {
 		return err
@@ -336,11 +336,17 @@ func SaveAppCredentials(dataDir string, input io.Reader) error {
 	if err := cfg.validate(); err != nil {
 		return err
 	}
-	encoded, err := json.Marshal(cfg)
-	if err != nil {
-		return err
+	save := func() error {
+		encoded, err := json.Marshal(cfg)
+		if err != nil {
+			return err
+		}
+		return writePrivateFile(filepath.Join(dataDir, configFile), encoded, true)
 	}
-	return writePrivateFile(filepath.Join(dataDir, configFile), encoded, true)
+	if named && cfg.APIPort == 0 { // a named instance must never fall back to the default port
+		return allocatePort(dataDir, func(port int) error { cfg.APIPort = port; return save() })
+	}
+	return save()
 }
 
 type terminalConsole struct {

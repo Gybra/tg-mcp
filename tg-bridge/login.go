@@ -285,7 +285,7 @@ func loginAccount(ctx context.Context, dataDir, method string, out func(LoginEve
 	}
 	listener, err := ListenLoopback(app.Address())
 	if err != nil {
-		return errors.New("the bridge is running; stop it first with tg-mcp stop")
+		return errors.New("this account's bridge is running; stop it first")
 	}
 	defer listener.Close()
 	if hasSession(dataDir) {
@@ -391,7 +391,7 @@ func logoutAccount(ctx context.Context, dataDir string, logger *slog.Logger) err
 	}
 	listener, err := ListenLoopback(app.Address())
 	if err != nil {
-		return errors.New("the bridge is running; stop it first with tg-mcp stop")
+		return errors.New("this account's bridge is running; stop it first")
 	}
 	defer listener.Close()
 	err = withSession(ctx, app, dataDir, logger, func(ctx context.Context, client *telegram.Client) error {

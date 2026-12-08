@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -17,15 +18,15 @@ const (
 	maxLogBytes = 5 * 1024 * 1024
 )
 
-var errNotSetUp = errors.New("tg-mcp is not set up: run tg-mcp setup (in Pi, /telegram-setup)")
+var errNotSetUp = errors.New("tg-mcp is not set up")
 
 // runBridge runs the bridge until ctx ends or a client asks it to stop. Holding
-// the loopback port makes it the only bridge for this user. ready, if set, is
+// the instance's loopback port makes it the only bridge for that account. ready, if set, is
 // called once the API accepts requests.
 func runBridge(ctx context.Context, dataDir string, stderr io.Writer, ready func()) error {
 	app, err := LoadAppConfig(dataDir)
 	if errors.Is(err, ErrNotConfigured) {
-		return errNotSetUp
+		return fmt.Errorf("%w: run tg-mcp setup (in Pi, /telegram-setup)", errNotSetUp)
 	}
 	if err != nil {
 		return err

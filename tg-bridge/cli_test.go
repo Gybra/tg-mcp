@@ -102,7 +102,7 @@ func (h *cliHarness) run(args ...string) int {
 
 func (h *cliHarness) configure(t *testing.T) {
 	t.Helper()
-	if err := SaveAppCredentials(h.cli.DataDir, strings.NewReader(testCredentials)); err != nil {
+	if err := SaveAppCredentials(h.cli.DataDir, strings.NewReader(testCredentials), false); err != nil {
 		t.Fatal(err)
 	}
 }
